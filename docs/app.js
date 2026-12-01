@@ -166,12 +166,13 @@
     $("#metric-details").dataset.scenario = state.mode;
     $("#metric-details").innerHTML = metrics.html;
   }
-  function saveLocation() {
-    const params = new URLSearchParams({target: state.target, mode: state.mode, point: pointIndex(), sort: state.sort, direction: state.direction});
-    try { history.replaceState(null, "", "?" + params + location.hash); } catch (_) { /* file:// remains usable */ }
+  function cleanLocation() {
+    if (!location.search) return;
+    // Older shared links still open their selected view, then show the clean homepage URL.
+    try { history.replaceState(history.state, "", location.pathname + location.hash); } catch (_) { /* file:// remains usable */ }
   }
-  function render() {renderControls(); renderTable(); renderMetrics(); saveLocation();}
-  function restoreLocation() {
+  function render() {renderControls(); renderTable(); renderMetrics();}
+  function restoreLegacySelection() {
     const params = new URLSearchParams(location.search);
     if (data.targets[params.get("target")]) state.target = params.get("target");
     if (configs[params.get("mode")]) state.mode = params.get("mode");
@@ -195,6 +196,6 @@
   });
   $("#parameter").addEventListener("input", event => {state.indices[state.target][state.mode] = Number(event.target.value); render();});
   $("#reset").addEventListener("click", () => {state.indices[state.target][state.mode] = defaults[state.target][state.mode]; setDefaultSort(); render();});
-  $("#ranking-table thead").addEventListener("click", event => { const button = event.target.closest("button[data-sort]"); if (!button) return; const key = button.dataset.sort; state.direction = state.sort === key ? (state.direction === "asc" ? "desc" : "asc") : definitions[key][1]; state.sort = key; renderTable(); saveLocation(); $("[data-sort='" + key + "']").focus(); });
-  restoreLocation(); render();
+  $("#ranking-table thead").addEventListener("click", event => { const button = event.target.closest("button[data-sort]"); if (!button) return; const key = button.dataset.sort; state.direction = state.sort === key ? (state.direction === "asc" ? "desc" : "asc") : definitions[key][1]; state.sort = key; renderTable(); $("[data-sort='" + key + "']").focus(); });
+  restoreLegacySelection(); cleanLocation(); render();
 })();

@@ -19,13 +19,13 @@ From the repository root:
 python3 -m http.server 8000 --directory docs
 ```
 
-Open `http://localhost:8000/`. All asset and internal navigation paths are relative, so the same files work at the repository's GitHub Pages subpath. Example shareable query: `?target=energy&mode=B&point=20`.
+Open `http://localhost:8000/`. All asset and internal navigation paths are relative, so the same files work at the repository's GitHub Pages subpath. The homepage keeps a clean URL: scenario changes, sliders and sorting stay in page memory and do not add query parameters. Older parameterized links restore their selection once, then remove the query string while preserving any section anchor.
 
 | File | Purpose |
 | --- | --- |
 | `docs/index.html` | Layout, resource links, community contacts and intro markup |
 | `docs/styles.css` | Olive-and-gold theme and responsive layout |
-| `docs/app.js` | Scenario/target controls, ranking, units and URL state |
+| `docs/app.js` | Scenario/target controls, ranking, units and clean homepage URLs |
 | `docs/data.js` | Exported results and study provenance |
 | `docs/metrics.js` | Scenario-specific mathematical formulas |
 | `docs/resources.js` | Automatic benchmark/method scrolling at 39 CSS pixels per second |

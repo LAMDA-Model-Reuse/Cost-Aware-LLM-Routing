@@ -173,7 +173,8 @@
   }
   function render() {renderControls(); renderTable(); renderMetrics();}
   function restoreLegacySelection() {
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(window.ORBIT_INITIAL_SEARCH || location.search);
+    delete window.ORBIT_INITIAL_SEARCH;
     if (data.targets[params.get("target")]) state.target = params.get("target");
     if (configs[params.get("mode")]) state.mode = params.get("mode");
     // Legacy view and seed parameters are deliberately ignored: the page always uses all runs.

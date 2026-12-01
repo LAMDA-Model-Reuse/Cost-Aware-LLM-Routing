@@ -8,6 +8,11 @@
   <title>ORBIT · Routing Leaderboard</title>
   <script>
     (() => {
+      // Clean older shared URLs before deferred scripts or data finish loading.
+      if (location.search) {
+        window.ORBIT_INITIAL_SEARCH = location.search;
+        try { history.replaceState(history.state, "", location.pathname + location.hash); } catch (_) { /* Local files remain usable. */ }
+      }
       const back = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
       if (matchMedia("(prefers-reduced-motion: reduce)").matches || location.hash || back) return;
       document.documentElement.classList.add("orbit-entering");
@@ -23,7 +28,7 @@
   <script src="entrance.js" defer></script>
   <script src="data.js" defer></script>
   <script src="metrics.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=81c236dea122" defer></script>
   <script src="resources.js" defer></script>
 </head>
 <body>

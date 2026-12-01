@@ -1,0 +1,175 @@
+{
+  "schema_version": 2,
+  "protocol_version": "orbit-union-v2",
+  "studies": {
+    "usd12": {
+      "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+      "dimension": 384,
+      "models": 12,
+      "integer_tolerance": null
+    },
+    "energy16": {
+      "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+      "dimension": 384,
+      "models": 16,
+      "integer_tolerance": null
+    },
+    "qwen3_usd12": {
+      "encoder": "Qwen/Qwen3-Embedding-0.6B",
+      "dimension": 1024,
+      "models": 12,
+      "integer_tolerance": 8e-05
+    },
+    "qwen3_energy16": {
+      "encoder": "Qwen/Qwen3-Embedding-0.6B",
+      "dimension": 1024,
+      "models": 16,
+      "integer_tolerance": null
+    }
+  },
+  "suites": {
+    "quick": {
+      "studies": [
+        "usd12",
+        "energy16",
+        "qwen3_usd12",
+        "qwen3_energy16"
+      ],
+      "rescaling": [],
+      "timing": [],
+      "carbon_timing": [],
+      "carbon_views": [
+        {
+          "study": "energy16",
+          "output": "carbon16",
+          "intensity": 400.0
+        },
+        {
+          "study": "qwen3_energy16",
+          "output": "qwen3_carbon16",
+          "intensity": 400.0
+        }
+      ]
+    },
+    "full": {
+      "studies": [
+        "usd12",
+        "energy16",
+        "qwen3_usd12",
+        "qwen3_energy16"
+      ],
+      "rescaling": [
+        {
+          "study": "usd12",
+          "output": "usd12_rescaling"
+        },
+        {
+          "study": "energy16",
+          "output": "energy16_rescaling"
+        },
+        {
+          "study": "qwen3_usd12",
+          "output": "qwen3_usd12_rescaling"
+        },
+        {
+          "study": "qwen3_energy16",
+          "output": "qwen3_energy16_rescaling"
+        }
+      ],
+      "timing": [
+        "usd12",
+        "energy16",
+        "qwen3_usd12",
+        "qwen3_energy16"
+      ],
+      "carbon_timing": [
+        {
+          "study": "energy16",
+          "output": "carbon16_timing"
+        },
+        {
+          "study": "qwen3_energy16",
+          "output": "qwen3_carbon16_timing"
+        }
+      ],
+      "carbon_views": [
+        {
+          "study": "energy16",
+          "output": "carbon16",
+          "intensity": 400.0
+        },
+        {
+          "study": "qwen3_energy16",
+          "output": "qwen3_carbon16",
+          "intensity": 400.0
+        }
+      ]
+    },
+    "minilm": {
+      "studies": [
+        "usd12",
+        "energy16"
+      ],
+      "rescaling": [
+        {
+          "study": "usd12",
+          "output": "usd12_rescaling"
+        },
+        {
+          "study": "energy16",
+          "output": "energy16_rescaling"
+        }
+      ],
+      "timing": [
+        "usd12",
+        "energy16"
+      ],
+      "carbon_timing": [
+        {
+          "study": "energy16",
+          "output": "carbon16_timing"
+        }
+      ],
+      "carbon_views": [
+        {
+          "study": "energy16",
+          "output": "carbon16",
+          "intensity": 400.0
+        }
+      ]
+    },
+    "qwen3": {
+      "studies": [
+        "qwen3_usd12",
+        "qwen3_energy16"
+      ],
+      "rescaling": [
+        {
+          "study": "qwen3_usd12",
+          "output": "qwen3_usd12_rescaling"
+        },
+        {
+          "study": "qwen3_energy16",
+          "output": "qwen3_energy16_rescaling"
+        }
+      ],
+      "timing": [
+        "qwen3_usd12",
+        "qwen3_energy16"
+      ],
+      "carbon_timing": [
+        {
+          "study": "qwen3_energy16",
+          "output": "qwen3_carbon16_timing"
+        }
+      ],
+      "carbon_views": [
+        {
+          "study": "qwen3_energy16",
+          "output": "qwen3_carbon16",
+          "intensity": 400.0
+        }
+      ]
+    }
+  }
+}

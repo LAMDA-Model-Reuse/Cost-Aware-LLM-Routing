@@ -4,50 +4,33 @@ import time
 from pathlib import Path
 from typing import Any, Dict, Type
 
-from methods import (
-    MLPRouter, Avengers, AvengersPro, MIRT, NIRT, GraphRouter, RouterDC, HybridLLM,
-    Eagle, EmbedLLM, kNNRouter, SVMRouter, RouteLLM_SWRanking, RouteLLM_MF, RouteLLM_BERT,
-    OmniRouter, EquiRouter, RMClassification, RMSoftmax, RMInterval, OracleRouter,
-    TRouter, UniRoute, InferenceDynamics, ModelSAT, ProfileRouter, CarrotRouter,
-    EARAMRouter, RouteFMRouter, SaveRouter, LMCircuitRouter
-)
+from collections.abc import Mapping
+from importlib import import_module
+import methods
 
 # ----------------------------
 # Router registry (factory)
 # ----------------------------
-ROUTER_REGISTRY: Dict[str, Type] = {
-    "mlp": MLPRouter,
-    "Avengers": Avengers,
-    "AvengersPro": AvengersPro,
-    "MIRT": MIRT,
-    "NIRT": NIRT,
-    "GraphRouter": GraphRouter,
-    "RouterDC": RouterDC,
-    "HybridLLM": HybridLLM,
-    "Eagle": Eagle,
-    "EmbedLLM": EmbedLLM,
-    "knn": kNNRouter,
-    "svm": SVMRouter,
-    "RouteLLM_SWRanking": RouteLLM_SWRanking,
-    "RouteLLM_MF": RouteLLM_MF,
-    "RouteLLM_BERT": RouteLLM_BERT,
-    "OmniRouter": OmniRouter,
-    "EquiRouter": EquiRouter,
-    "RMClassification": RMClassification,
-    "RMSoftmax": RMSoftmax,
-    "RMInterval": RMInterval,
-    "oracle": OracleRouter,
-    "TRouter": TRouter,
-    "UniRoute": UniRoute,
-    "InferenceDynamics": InferenceDynamics,
-    "ModelSAT": ModelSAT,
-    "ProfileRouter": ProfileRouter,
-    "CarrotRouter": CarrotRouter,
-    "EARAMRouter": EARAMRouter,
-    "RouteFM": RouteFMRouter,
-    "SaveRouter": SaveRouter,
-    "LMCircuit": LMCircuitRouter,
-}
+_ROUTER_NAMES = {'mlp': 'MLPRouter', 'Avengers': 'Avengers', 'AvengersPro': 'AvengersPro', 'MIRT': 'MIRT', 'NIRT': 'NIRT', 'GraphRouter': 'GraphRouter', 'RouterDC': 'RouterDC', 'HybridLLM': 'HybridLLM', 'Eagle': 'Eagle', 'EmbedLLM': 'EmbedLLM', 'knn': 'kNNRouter', 'svm': 'SVMRouter', 'RouteLLM_SWRanking': 'RouteLLM_SWRanking', 'RouteLLM_MF': 'RouteLLM_MF', 'RouteLLM_BERT': 'RouteLLM_BERT', 'OmniRouter': 'OmniRouter', 'EquiRouter': 'EquiRouter', 'RMClassification': 'RMClassification', 'RMSoftmax': 'RMSoftmax', 'RMInterval': 'RMInterval', 'oracle': 'OracleRouter', 'TRouter': 'TRouter', 'UniRoute': 'UniRoute', 'InferenceDynamics': 'InferenceDynamics', 'ModelSAT': 'ModelSAT', 'ProfileRouter': 'ProfileRouter', 'CarrotRouter': 'CarrotRouter', 'EARAMRouter': 'EARAMRouter', 'RouteFM': 'RouteFMRouter', 'SaveRouter': 'SaveRouter', 'LMCircuit': 'LMCircuitRouter'}
+
+
+class _RouterRegistry(Mapping):
+    def __getitem__(self, name):
+        class_name = _ROUTER_NAMES[name]
+        module = import_module(f'methods.{methods._EXPORTS[class_name]}')
+        return getattr(module, class_name)
+
+    def __iter__(self):
+        return iter(_ROUTER_NAMES)
+
+    def __len__(self):
+        return len(_ROUTER_NAMES)
+
+    def __contains__(self, name):
+        return name in _ROUTER_NAMES
+
+
+ROUTER_REGISTRY = _RouterRegistry()
 
 
 def setup_logging(args: Dict[str, Any]) -> Path:

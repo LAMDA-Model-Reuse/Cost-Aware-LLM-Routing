@@ -2,3 +2,24 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+/.venv/
+/.venv*/
+/.env
+/.env.*
+!/.env.example
+/models/
+/all-MiniLM-L6-v2/
+/outputs/
+/logs/
+/output/
+# Local website, its export tooling, tests, fonts and hosting metadata.
+/leaderboard/
+# Historical local cleanup inventory; not required by the source release.
+/results/cleanup_union_v2.json
+/results/frozen/
+/results/reproduced/
+/results/releases/
+/source_data/generated/
+/build/
+/dist/
+*.egg-info/

@@ -5,7 +5,8 @@
 ### Step 1: Install Dependencies
 
 ```bash
-pip install -r data_generator/requirements.txt
+# Run from the repository root.
+python -m pip install '.[generate]'
 ```
 
 ### Step 2: Configure API Keys

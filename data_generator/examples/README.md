@@ -270,7 +270,7 @@ data/
 
 **A:** Verify:
 
-1. Dependencies: `pip install -r ../requirements.txt`
+1. Dependencies: run `python -m pip install '.[generate]'` from the repository root
 2. API keys (if using online APIs)
 3. The error message (it usually points to the cause)
 

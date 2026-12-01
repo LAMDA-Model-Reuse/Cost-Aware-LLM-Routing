@@ -226,8 +226,8 @@ data/r2bench/
 ## Verification
 
 ```bash
-python -m unittest discover -s tests -p 'test_new_benchmarks.py' -v
-python scripts/smoke_new_benchmarks.py --real-data
+python -m unittest discover -s tests/compatibility -p 'test_new_benchmarks.py' -v
+python scripts/checks/smoke_new_benchmarks.py --real-data
 ```
 
 The regression suite uses offline fixtures matching released schemas and checks
@@ -241,7 +241,7 @@ and not an exhaustive run of all methods on all full datasets.
 
 ### All-method runtime validation
 
-`tests/test_all_methods_smoke.py` adds a CPU-only matrix covering every registered
+`tests/compatibility/test_all_methods_smoke.py` adds a CPU-only matrix covering every registered
 method on all four source-schema fixtures (including VL-RouterBench), plus all 24
 compatible multimodal methods on MMR and VL-RouterBench image fixtures. It calls real training, prediction, allocation,
 nAUC, Peak Score and JSON output code; none of these are mocked. CI discovers this test
@@ -252,11 +252,11 @@ For a persistent report with per-method logs and curves:
 ```bash
 # Offline, portable: tiny untrained official RouteFM architecture and automatic
 # RouteLLM endpoints; no external annotation calls or pretrained downloads.
-python scripts/smoke_all_methods.py --tiny-routefm \
+python scripts/checks/smoke_all_methods.py --tiny-routefm \
   --report-dir /tmp/orbit-all-methods-offline
 
 # Bounded real benchmark records and an existing released local RouteFM weight.
-python scripts/smoke_all_methods.py --real-data \
+python scripts/checks/smoke_all_methods.py --real-data \
   --benchmarks XRouteBench MMRBenchV2 R2Bench \
   --routefm-checkpoint /path/to/routefm_bge.pt \
   --report-dir /tmp/orbit-all-methods-real

@@ -26,10 +26,10 @@ overwritten by the helper.
 ```bash
 # Hash-check the frozen archive and extract with ORBIT's validated TAR helper.
 # Reserve space for both the archive and the expanded image/inference assets.
-python scripts/download_vlrouterbench.py --output-dir ./data/vl_routerbench
+python scripts/data/download_vlrouterbench.py --output-dir ./data/vl_routerbench
 
 # Or reuse a previously downloaded official archive:
-python scripts/download_vlrouterbench.py \
+python scripts/data/download_vlrouterbench.py \
   --archive /path/to/vlm_router_data.tar.gz \
   --output-dir ./data/vl_routerbench
 
@@ -176,16 +176,16 @@ before comparing their scores, or use the complete shared official population.
 
 ```bash
 # All 30 methods, real training/prediction/metrics/JSON, source-schema fixtures.
-python scripts/smoke_all_methods.py --benchmarks VLRouterBench --tiny-routefm \
+python scripts/checks/smoke_all_methods.py --benchmarks VLRouterBench --tiny-routefm \
   --report-dir /tmp/orbit-vl-text-smoke
 
 # Image-compatible methods only; choose them through --methods.
-python scripts/smoke_all_methods.py --benchmarks VLRouterBench --multimodal \
+python scripts/checks/smoke_all_methods.py --benchmarks VLRouterBench --multimodal \
   --methods GraphRouter SaveRouter knn oracle \
   --report-dir /tmp/orbit-vl-image-smoke
 
 # Prepared actual records, bounded to 32 train/test input groups and two models.
-python scripts/smoke_all_methods.py --real-data --vl-source /path/to/prepared \
+python scripts/checks/smoke_all_methods.py --real-data --vl-source /path/to/prepared \
   --benchmarks VLRouterBench --methods GraphRouter SaveRouter knn oracle \
   --multimodal --report-dir /tmp/orbit-vl-real-smoke
 ```

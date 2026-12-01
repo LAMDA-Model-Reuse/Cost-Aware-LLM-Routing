@@ -1,0 +1,82 @@
+[
+  {
+    "id": 0,
+    "model_name": "Llama-3.1-8B-Instruct",
+    "description": "meta-llama/Llama-3.1-8B-Instruct is an open-weight language model for text generation and instruction following."
+  },
+  {
+    "id": 1,
+    "model_name": "Llama-3.1-8B-UltraMedical",
+    "description": "TsinghuaC3I/Llama-3.1-8B-UltraMedical is an open-weight language model for text generation and instruction following."
+  },
+  {
+    "id": 2,
+    "model_name": "Llama-3.1-Nemotron-Nano-8B-v1",
+    "description": "nvidia/Llama-3.1-Nemotron-Nano-8B-v1 is an open-weight language model for text generation and instruction following."
+  },
+  {
+    "id": 3,
+    "model_name": "DeepHermes-3-Llama-3-8B-Preview",
+    "description": "NousResearch/DeepHermes-3-Llama-3-8B-Preview is an open-weight language model for text generation and instruction following."
+  },
+  {
+    "id": 4,
+    "model_name": "cogito-v1-preview-llama-8B",
+    "description": "deepcogito/cogito-v1-preview-llama-8B is an open-weight language model for text generation and instruction following."
+  },
+  {
+    "id": 5,
+    "model_name": "Qwen3-8B",
+    "description": "Qwen/Qwen3-8B is an open-weight language model for text generation and instruction following."
+  },
+  {
+    "id": 6,
+    "model_name": "DeepSeek-R1-0528-Qwen3-8B",
+    "description": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B is an open-weight language model for text generation and instruction following."
+  },
+  {
+    "id": 7,
+    "model_name": "Intern-S1-mini",
+    "description": "internlm/Intern-S1-mini is an open-weight language model for text generation and instruction following."
+  },
+  {
+    "id": 8,
+    "model_name": "NVIDIA-Nemotron-Nano-9B-v2",
+    "description": "nvidia/NVIDIA-Nemotron-Nano-9B-v2 is an open-weight language model for text generation and instruction following."
+  },
+  {
+    "id": 9,
+    "model_name": "gemma-2-9b-it",
+    "description": "google/gemma-2-9b-it is an open-weight language model for text generation and instruction following."
+  },
+  {
+    "id": 10,
+    "model_name": "qwen3-235b-a22b-2507",
+    "description": "Qwen3-235B-A22B 2507 is a large Alibaba mixture-of-experts model for general instruction following, multilingual knowledge, coding, and reasoning."
+  },
+  {
+    "id": 11,
+    "model_name": "qwen3-235b-a22b-thinking-2507",
+    "description": "Qwen3-235B-A22B Thinking 2507 is the reasoning-oriented variant of Qwen3-235B, emphasizing extended mathematical, logical, scientific, and coding reasoning."
+  },
+  {
+    "id": 12,
+    "model_name": "deepseek-v3-0324",
+    "description": "DeepSeek V3 0324 is a general-purpose mixture-of-experts language model with strong instruction following, knowledge, reasoning, and coding capabilities."
+  },
+  {
+    "id": 13,
+    "model_name": "deepseek-v3.1-terminus",
+    "description": "DeepSeek V3.1 Terminus is a later general-purpose DeepSeek model supporting broad reasoning, coding, knowledge, and agentic instruction tasks."
+  },
+  {
+    "id": 14,
+    "model_name": "deepseek-r1-0528",
+    "description": "DeepSeek R1 0528 is a reasoning-focused model optimized for multi-step mathematical, scientific, logical, and coding problem solving."
+  },
+  {
+    "id": 15,
+    "model_name": "intern-s1",
+    "description": "Intern-S1 is a science-oriented foundation model emphasizing mathematical and scientific reasoning while retaining general instruction-following capabilities."
+  }
+]

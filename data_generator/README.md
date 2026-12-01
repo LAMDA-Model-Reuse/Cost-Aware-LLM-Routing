@@ -23,7 +23,8 @@ It supports online providers such as OpenAI, Anthropic, Google, HuggingFace-host
 ### 1. Install dependencies
 
 ```bash
-pip install -r data_generator/requirements.txt
+# Run from the repository root.
+python -m pip install '.[generate]'
 ```
 
 ### 2. Choose your setup
@@ -153,7 +154,6 @@ For local deployment, see [docs/LOCAL_TRANSFORMERS_GUIDE.md](docs/LOCAL_TRANSFOR
 ```text
 data_generator/
 |-- README.md
-|-- requirements.txt
 |-- config.yaml
 |-- .env.example
 |-- generator.py

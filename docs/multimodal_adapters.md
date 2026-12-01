@@ -137,7 +137,7 @@ be reported separately.
 
 ```bash
 # Offline: all 28 image-compatible routers, tiny official Qwen architecture.
-python scripts/smoke_all_methods.py --benchmarks VLRouterBench --multimodal \
+python scripts/checks/smoke_all_methods.py --benchmarks VLRouterBench --multimodal \
   --methods Avengers AvengersPro CarrotRouter EARAMRouter Eagle EmbedLLM \
   EquiRouter GraphRouter HybridLLM InferenceDynamics MIRT NIRT OmniRouter \
   ProfileRouter RMClassification RMInterval RMSoftmax RouteFM RouteLLM_MF \
@@ -146,7 +146,7 @@ python scripts/smoke_all_methods.py --benchmarks VLRouterBench --multimodal \
 
 # Real bounded source records and released Qwen router weights, NOT real Qwen
 # semantic embeddings: input-boundary surrogates remain explicitly recorded.
-python scripts/smoke_all_methods.py --real-data --vl-source /path/to/prepared \
+python scripts/checks/smoke_all_methods.py --real-data --vl-source /path/to/prepared \
   --benchmarks VLRouterBench --multimodal --methods RouteFM ProfileRouter \
   --routefm-checkpoint /path/to/official/routefm_qwen.pt \
   --report-dir /tmp/orbit-vl-qwen-profile-smoke

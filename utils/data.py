@@ -1412,7 +1412,7 @@ class RouterEvalLoader(BaseDatasetLoader):
 
 
 class LLMRouterBenchLoader(BaseDatasetLoader):
-    """Load the Performance-Cost subset of LLMRouterBench into ORBIT format."""
+    """Load the default Performance-Cost subset or an explicit energy-supported pool."""
 
     name = "LLMRouterBench"
     hf_id = "NPULH/LLMRouterBench"
@@ -1450,8 +1450,26 @@ class LLMRouterBenchLoader(BaseDatasetLoader):
         ("tau2", "test"),
     ]
 
+    def __init__(self, target_path: Optional[str], args: dict):
+        super().__init__(target_path, args)
+        from utils.llmrouterbench_energy import ENERGY_POOLS, EnergyModelPool
+
+        config = args.get("dataset", {})
+        pool = config.get("model_pool", "performance_cost12")
+        self.energy_pool = None
+        if pool in ENERGY_POOLS:
+            self.energy_pool = EnergyModelPool(config, circuit_fields=self.circuit_fields)
+            self.model_list = list(self.energy_pool.models)
+            self.dataset_splits = [(task, None) for task in self.energy_pool.tasks]
+        elif pool != "performance_cost12":
+            raise ValueError(f"Unknown LLMRouterBench model_pool {pool!r}")
+        elif config.get("cost_target", "usd") != "usd" or "models" in config:
+            raise ValueError("Select energy16 or energy_measured7 to use energy costs or a model subset")
+
     @property
     def cache_path(self) -> str:
+        if self.energy_pool is not None:
+            return os.path.join(self.target_path, self.energy_pool.cache_name)
         name = "llmrouterbench_circuit_v1.pkl" if self.circuit_fields else self.cache_name
         return os.path.join(self.target_path, name)
 
@@ -1855,15 +1873,23 @@ class LLMRouterBenchLoader(BaseDatasetLoader):
                 cached = pickle.load(handle)
             if cached.get("model_list") != self.model_list:
                 raise ValueError("LLMRouterBench cache model list does not match the loader.")
+            if self.energy_pool is not None and cached.get("pool_spec") != self.energy_pool.spec:
+                raise ValueError("LLMRouterBench cache pool/cost configuration does not match the loader.")
             return list(self.model_list), cached["dataframe"]
 
         bench_root = self._find_bench_root()
         if bench_root is None:
             raise FileNotFoundError("Extracted LLMRouterBench results/bench directory not found.")
-        dataframe = self._build_dataframe(bench_root)
+        dataframe = (self._build_dataframe(bench_root) if self.energy_pool is None
+                     else self.energy_pool.build(self, bench_root))
+        payload = {"model_list": list(self.model_list), "dataframe": dataframe}
+        if self.energy_pool is not None:
+            payload["pool_spec"] = self.energy_pool.spec
+            Path(self.cache_path).with_suffix(".audit.json").write_text(
+                json.dumps(dataframe.attrs["llmrouterbench"], indent=2), encoding="utf-8")
         with open(self.cache_path, "wb") as handle:
             pickle.dump(
-                {"model_list": list(self.model_list), "dataframe": dataframe},
+                payload,
                 handle,
                 protocol=pickle.HIGHEST_PROTOCOL,
             )

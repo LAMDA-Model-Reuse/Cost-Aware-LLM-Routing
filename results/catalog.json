@@ -1,0 +1,164 @@
+{
+  "schema_version": 2,
+  "status": "local_artifacts_not_published",
+  "studies": [
+    {
+      "id": "usd12",
+      "location": "results/frozen/portable_studies/usd12",
+      "runs": 40,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "models": 12,
+      "split_rows": {
+        "train": 3982,
+        "validation": 996,
+        "test": 7468
+      },
+      "cost_unit": "USD",
+      "physical_cost_scale": 1.37602,
+      "encoder": {
+        "model": "sentence-transformers/all-MiniLM-L6-v2",
+        "dimension": 384,
+        "revision": null,
+        "identity": "Frozen feature table and original encoder cache identities; upstream revision was not recorded"
+      },
+      "manifest_sha256": "2b2642ac1adff060f0a222afa03845ee4fbb9d5de7476fdc1699bc83999b7333"
+    },
+    {
+      "id": "energy16",
+      "location": "results/frozen/portable_studies/energy16",
+      "runs": 40,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "models": 16,
+      "split_rows": {
+        "train": 937,
+        "validation": 235,
+        "test": 1759
+      },
+      "cost_unit": "J",
+      "physical_cost_scale": 126316.32493232614,
+      "encoder": {
+        "model": "sentence-transformers/all-MiniLM-L6-v2",
+        "dimension": 384,
+        "revision": null,
+        "identity": "Frozen feature table and original encoder cache identities; upstream revision was not recorded"
+      },
+      "manifest_sha256": "ddb62f940f08dc438d6fb6e1b2cbf06fe887a571d4d1be50f12963ab2304c8db"
+    },
+    {
+      "id": "qwen3_usd12",
+      "location": "results/frozen/portable_studies/qwen3_usd12",
+      "runs": 40,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "models": 12,
+      "split_rows": {
+        "train": 3982,
+        "validation": 996,
+        "test": 7468
+      },
+      "cost_unit": "USD",
+      "physical_cost_scale": 1.37602,
+      "encoder": {
+        "model": "Qwen/Qwen3-Embedding-0.6B",
+        "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+        "dimension": 1024,
+        "max_tokens": 32768,
+        "overflow_policy": "chunk"
+      },
+      "manifest_sha256": "07c5fab7b1f2a078a52b3080c91597ccbf3aedbc3a1c896f8d186b5de980f119",
+      "status": "current_original_cost_pool"
+    },
+    {
+      "id": "qwen3_energy16",
+      "location": "results/frozen/portable_studies/qwen3_energy16",
+      "runs": 40,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "models": 16,
+      "split_rows": {
+        "train": 937,
+        "validation": 235,
+        "test": 1759
+      },
+      "cost_unit": "J",
+      "physical_cost_scale": 126316.32493232614,
+      "encoder": {
+        "model": "Qwen/Qwen3-Embedding-0.6B",
+        "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+        "dimension": 1024,
+        "max_tokens": 32768,
+        "overflow_policy": "error; no truncation"
+      },
+      "manifest_sha256": "995af64fc920d0b2e1e5a4ecf753a1e1ff31c734cbf4ed8fefe3026b9e7df365"
+    }
+  ],
+  "reproduction": {
+    "evaluations": "results/reproduced/paper_union_v2",
+    "source_data": "results/reproduced/paper_union_v2/source_data",
+    "retraining": "results/reproduced/paper_training_v2",
+    "validation": "results/frozen/validation_union_v2",
+    "approved_report": "results/frozen/paper_union_v2",
+    "release_assets": "results/releases/paper_union_v2",
+    "suite_definition": "orbit_routing/experiments/suites.json",
+    "cleanup_record": "results/cleanup_union_v2.json"
+  },
+  "derived_views": [
+    {
+      "id": "carbon16",
+      "source": "energy16",
+      "carbon_intensity_gco2e_per_kwh": 400,
+      "independent_training_runs": 0
+    },
+    {
+      "id": "qwen3_carbon16",
+      "source": "qwen3_energy16",
+      "carbon_intensity_gco2e_per_kwh": 400,
+      "independent_training_runs": 0
+    }
+  ],
+  "comparison_notes": [
+    "MiniLM usd12 and Qwen3 qwen3_usd12 retain identical ordered models, request splits, quality/cost matrices and router hyperparameters. Qwen changes the encoder, dimension and text coverage; 71 overlength prompts use token-length-weighted chunk aggregation.",
+    "energy16 and qwen3_energy16 retain the same model pool, query splits and outcome matrices.",
+    "Incorrect Qwen USD16 outputs, retraining/replay copies and mixed release archives were deleted at user request. Correct USD12 and all original energy16 artifacts are retained."
+  ],
+  "protocol_version": "orbit-union-v2",
+  "auxiliary_inputs": [
+    {
+      "id": "carbon16",
+      "location": "results/frozen/auxiliary_studies/carbon16",
+      "status": "outside_current_paper_scope"
+    },
+    {
+      "id": "energy16_initial",
+      "location": "results/frozen/auxiliary_studies/energy16_initial",
+      "status": "outside_current_paper_scope"
+    },
+    {
+      "id": "energy7",
+      "location": "results/frozen/auxiliary_studies/energy7",
+      "status": "outside_current_paper_scope"
+    }
+  ]
+}

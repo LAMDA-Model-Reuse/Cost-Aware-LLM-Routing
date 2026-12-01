@@ -1,0 +1,17 @@
+﻿benchmark_model_id,full_model_id,energy_profile,match
+Llama-3.1-8B-Instruct,meta-llama/Llama-3.1-8B-Instruct,L8,same_model
+Llama-3.1-8B-UltraMedical,TsinghuaC3I/Llama-3.1-8B-UltraMedical,L8,proxy
+Llama-3.1-Nemotron-Nano-8B-v1,nvidia/Llama-3.1-Nemotron-Nano-8B-v1,L8,proxy
+DeepHermes-3-Llama-3-8B-Preview,NousResearch/DeepHermes-3-Llama-3-8B-Preview,L8,proxy
+cogito-v1-preview-llama-8B,deepcogito/cogito-v1-preview-llama-8B,L8,proxy
+Qwen3-8B,Qwen/Qwen3-8B,Q8,same_model
+DeepSeek-R1-0528-Qwen3-8B,deepseek-ai/DeepSeek-R1-0528-Qwen3-8B,Q8,proxy
+Intern-S1-mini,internlm/Intern-S1-mini,Q8,proxy
+NVIDIA-Nemotron-Nano-9B-v2,nvidia/NVIDIA-Nemotron-Nano-9B-v2,N9,same_model
+gemma-2-9b-it,google/gemma-2-9b-it,G9,same_model
+qwen3-235b-a22b-2507,Qwen/Qwen3-235B-A22B-Instruct-2507,Q235I,same_model
+qwen3-235b-a22b-thinking-2507,Qwen/Qwen3-235B-A22B-Thinking-2507,Q235T,same_model
+deepseek-v3-0324,deepseek-ai/DeepSeek-V3-0324,DV3,proxy
+deepseek-v3.1-terminus,deepseek-ai/DeepSeek-V3.1-Terminus,DV3,proxy
+deepseek-r1-0528,deepseek-ai/DeepSeek-R1-0528,DR1,same_model
+intern-s1,internlm/Intern-S1,Q235T,proxy

@@ -54,8 +54,8 @@ class RouteFMRouter(BaseRouter):
         except ImportError as exc:
             raise RuntimeError(
                 "RouteFM requires the official routefm-router package. "
-                "Install ORBIT's requirement.txt or install RouteFM from its "
-                "official repository."
+                "Install ORBIT with python -m pip install '.[legacy]' "
+                "or install RouteFM from its official repository."
             ) from exc
 
         checkpoint = resolve_checkpoint(

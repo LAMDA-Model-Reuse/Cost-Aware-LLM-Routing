@@ -1,0 +1,27 @@
+{
+  "id": "usd12",
+  "models": [
+    "claude-sonnet-4",
+    "deepseek-v3-0324",
+    "deepseek-v3.1-terminus",
+    "deepseek-r1-0528",
+    "gemini-2.5-flash",
+    "gemini-2.5-pro",
+    "gpt-5",
+    "qwen3-235b-a22b-2507",
+    "qwen3-235b-a22b-thinking-2507",
+    "glm-4.6",
+    "kimi-k2-0905",
+    "intern-s1"
+  ],
+  "cost_unit": "USD",
+  "physical_cost_scale": 1.37602,
+  "cost_provenance": {
+    "target": "usd",
+    "label": "Benchmark USD costs after documented zero-cost repair",
+    "normalization": "global maximum over retained dataset; float32 normalized labels",
+    "cost_rule_implementation": "utils/data.py:LLMRouterBenchLoader",
+    "upstream_dataset": "https://huggingface.co/datasets/NPULH/LLMRouterBench"
+  },
+  "source_manifest_sha256": "2b2642ac1adff060f0a222afa03845ee4fbb9d5de7476fdc1699bc83999b7333"
+}

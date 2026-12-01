@@ -1,28 +1,30 @@
-from methods.base import BaseRouter
-from methods.mlp import MLPRouter
-from methods.Avengers import Avengers
-from methods.AvengersPro import AvengersPro
-from methods.MIRT import MIRT
-from methods.NIRT import NIRT
-from methods.GraphRouter import GraphRouter
-from methods.RouterDC import RouterDC
-from methods.HybridLLM import HybridLLM
-from methods.Eagle import Eagle
-from methods.EmbedLLM import EmbedLLM
-from methods.kNNRouter import kNNRouter
-from methods.SVMRouter import SVMRouter
-from methods.RouteLLM import RouteLLM_SWRanking,RouteLLM_MF,RouteLLM_BERT
-from methods.OmniRouter import OmniRouter
-from methods.CausalRouter import RMSoftmax,RMClassification,RMInterval
-from methods.EquiRouter import EquiRouter
-from methods.oracle import OracleRouter
-from methods.TRouter import TRouter
-from methods.UniRoute import UniRoute
-from methods.InferenceDynamics import InferenceDynamics
-from methods.ModelSAT import ModelSAT
-from methods.ProfileRouter import ProfileRouter
-from methods.CarrotRouter import CarrotRouter
-from methods.EARAMRouter import EARAMRouter
-from methods.RouteFM import RouteFMRouter
-from methods.SaveRouter import SaveRouter
-from methods.LMCircuit import LMCircuitRouter
+"""Router classes loaded on demand; importing a registry does not load models."""
+from importlib import import_module
+
+_EXPORTS = {
+    'BaseRouter':'base', 'MLPRouter':'mlp', 'Avengers':'Avengers',
+    'AvengersPro':'AvengersPro', 'MIRT':'MIRT', 'NIRT':'NIRT',
+    'GraphRouter':'GraphRouter', 'RouterDC':'RouterDC', 'HybridLLM':'HybridLLM',
+    'Eagle':'Eagle', 'EmbedLLM':'EmbedLLM', 'kNNRouter':'kNNRouter',
+    'SVMRouter':'SVMRouter', 'RouteLLM_SWRanking':'RouteLLM',
+    'RouteLLM_MF':'RouteLLM', 'RouteLLM_BERT':'RouteLLM', 'OmniRouter':'OmniRouter',
+    'RMSoftmax':'CausalRouter', 'RMClassification':'CausalRouter', 'RMInterval':'CausalRouter',
+    'EquiRouter':'EquiRouter', 'OracleRouter':'oracle', 'TRouter':'TRouter',
+    'UniRoute':'UniRoute', 'InferenceDynamics':'InferenceDynamics', 'ModelSAT':'ModelSAT',
+    'ProfileRouter':'ProfileRouter', 'CarrotRouter':'CarrotRouter',
+    'EARAMRouter':'EARAMRouter', 'RouteFMRouter':'RouteFM', 'SaveRouter':'SaveRouter',
+    'LMCircuitRouter':'LMCircuit',
+}
+__all__ = list(_EXPORTS)
+
+
+def __getattr__(name):
+    if name not in _EXPORTS:
+        raise AttributeError(f'module {__name__!r} has no attribute {name!r}')
+    value = getattr(import_module(f'{__name__}.{_EXPORTS[name]}'), name)
+    globals()[name] = value
+    return value
+
+
+def __dir__():
+    return sorted(set(globals()) | set(__all__))

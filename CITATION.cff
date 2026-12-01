@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite this software repository and the exact archived version you use. No paper DOI is assigned to this development snapshot."
+title: "ORBIT: LLM Routing Evaluation"
+type: software
+authors:
+  - name: LAMDA-ORBIT
+repository-code: "https://github.com/LAMDA-Model-Reuse/Cost-Aware-LLM-Routing"
+license: MIT
+version: 0.2.0.dev0
+abstract: "A framework separating quality/cost prediction, marginal-cost/individual-cost/aggregate-cost routing decisions, and outcome evaluation."

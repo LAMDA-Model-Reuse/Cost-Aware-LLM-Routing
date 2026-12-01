@@ -410,55 +410,8 @@ def CreateQwen3_Embedding_8B(
     Load Qwen3-Embedding-8B from local directory.
     Return: (embed_fn, dim), where embed_fn(texts) -> tensor of shape (N, dim)
     """
-    if os.path.exists(model_dir):
-        model_name = model_dir
-        logging.info(f"[embedding] Loading Qwen3-Embedding-8B from local directory: {model_dir}")
-    else:
-        raise FileNotFoundError(
-            f"[ERROR] Local model directory not found: {model_dir}\n\n"
-            "Please download the model before using this function.\n"
-            "Recommended high-speed download commands (China-friendly mirrors):\n"
-            "    conda install -c conda-forge aria2\n"
-            "    curl -L https://hf-mirror.com/hfd/hfd.sh -o hfd.sh\n"
-            "    chmod +x hfd.sh\n"
-            "    ./hfd.sh Qwen/Qwen3-Embedding-8B\n\n"
-            "After downloading, set 'model_dir' to the path of the downloaded model."
-        )
-
-    device_t = torch.device(device)
-    dtype = torch.float16 if device_t.type == "cuda" else torch.float32
-
-    tokenizer = AutoTokenizer.from_pretrained(model_name, padding_side="left")
-    model = AutoModel.from_pretrained(model_name, torch_dtype=dtype).to(device_t)
-    model.eval()
-
-    dim = 4096
-
-    @torch.no_grad()
-    def embed_fn(texts):
-        if isinstance(texts, str):
-            texts = [texts]
-        batch = tokenizer(
-            texts,
-            padding=True,
-            truncation=True,
-            return_tensors="pt",
-            max_length=None
-        )
-        batch = {k: v.to(model.device) for k, v in batch.items()}
-        out = model(**batch)
-
-        last_hidden = out.last_hidden_state
-        attn_mask = batch.get("attention_mask", None)
-        if attn_mask is not None:
-            seq_lens = attn_mask.sum(dim=1) - 1
-            emb = last_hidden[torch.arange(last_hidden.size(0), device=last_hidden.device), seq_lens, :]
-        else:
-            emb = last_hidden[:, 0, :]
-
-        return emb.float()
-
-    return embed_fn, dim
+    from utils.qwen_embedding import create_qwen3_embedder
+    return create_qwen3_embedder(model_dir, device, dimension=4096)
 
 
 def CreateQwen3_Embedding_0_6B(
@@ -468,55 +421,8 @@ def CreateQwen3_Embedding_0_6B(
     Load Qwen3-Embedding-0.6B from local directory.
     Return: (embed_fn, dim), where embed_fn(texts) -> tensor (N, dim)
     """
-    if os.path.exists(model_dir):
-        model_name = model_dir
-        logging.info(f"[embedding] Loading Qwen3-Embedding-0.6B from local directory: {model_dir}")
-    else:
-        raise FileNotFoundError(
-            f"[ERROR] Local model directory not found: {model_dir}\n\n"
-            "Please download the model before using this function.\n"
-            "Recommended high-speed download commands (China-friendly mirrors):\n"
-            "    conda install -c conda-forge aria2\n"
-            "    curl -L https://hf-mirror.com/hfd/hfd.sh -o hfd.sh\n"
-            "    chmod +x hfd.sh\n"
-            "    ./hfd.sh Qwen/Qwen3-Embedding-0.6B\n\n"
-            "After downloading, set 'model_dir' to the path of the downloaded model."
-        )
-
-    device_t = torch.device(device)
-    dtype = torch.float16 if device_t.type == "cuda" else torch.float32
-
-    tokenizer = AutoTokenizer.from_pretrained(model_name, padding_side="left")
-    model = AutoModel.from_pretrained(model_name, torch_dtype=dtype).to(device_t)
-    model.eval()
-
-    dim = 1024
-
-    @torch.no_grad()
-    def embed_fn(texts):
-        if isinstance(texts, str):
-            texts = [texts]
-        batch = tokenizer(
-            texts,
-            padding=True,
-            truncation=True,
-            return_tensors="pt",
-            max_length=None
-        )
-        batch = {k: v.to(model.device) for k, v in batch.items()}
-        out = model(**batch)
-
-        last_hidden = out.last_hidden_state
-        attn_mask = batch.get("attention_mask", None)
-        if attn_mask is not None:
-            seq_lens = attn_mask.sum(dim=1) - 1
-            emb = last_hidden[torch.arange(last_hidden.size(0), device=last_hidden.device), seq_lens, :]
-        else:
-            emb = last_hidden[:, 0, :]
-
-        return emb.float()
-
-    return embed_fn, dim
+    from utils.qwen_embedding import create_qwen3_embedder
+    return create_qwen3_embedder(model_dir, device, dimension=1024)
 
 
 def CreateCLIP_ViT_B_16_text(model_name: str = "ViT-B/16", device: str = "cuda:0", use_fp16: bool = False):

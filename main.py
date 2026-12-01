@@ -34,14 +34,18 @@ def _resolve_config_path(directory: Path, requested_name: str) -> Path:
 
 
 def load_config(dataset: str, method: str, device: str | None = None) -> Dict[str, Any]:
-    dataset_path = _resolve_config_path(Path("./configs/benchmarks"), dataset)
-    router_path = _resolve_config_path(Path("./configs/routers"), method)
+    root = Path(__file__).resolve().parent
+    dataset_path = _resolve_config_path(root / "configs/benchmarks", dataset)
+    router_path = _resolve_config_path(root / "configs/routers", method)
 
     dataset_cfg = load_json(dataset_path)
     router_cfg = load_json(router_path)
 
     # Router config overrides dataset-level defaults when keys collide
     config = merge_dict_shallow(dataset_cfg, router_cfg)
+    description = config.get("description_path")
+    if description and not Path(description).is_absolute():
+        config["description_path"] = str(root / description)
     if device is not None:
         config["device"] = device
     return config

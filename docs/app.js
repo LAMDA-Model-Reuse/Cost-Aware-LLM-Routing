@@ -173,7 +173,8 @@
   }
   function render() {renderControls(); renderTable(); renderMetrics();}
   function restoreLegacySelection() {
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(window.ORBIT_INITIAL_SEARCH || location.search);
+    delete window.ORBIT_INITIAL_SEARCH;
     if (data.targets[params.get("target")]) state.target = params.get("target");
     // Historical P/B/G links are accepted only at this URL input boundary.
     const legacyModes = {P: "MCR", B: "ICR", G: "ACR"};

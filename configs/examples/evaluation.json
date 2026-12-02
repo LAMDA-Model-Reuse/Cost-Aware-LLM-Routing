@@ -1,10 +1,22 @@
 {
-  "lambdas": [0.0, 0.1, 1.0, 10.0, 100.0],
-  "budgets": [0.001, 0.005, 0.01, 0.02, 0.05],
-  "global_allocation": "integer",
+  "lambdas": [
+    0.0,
+    0.1,
+    1.0,
+    10.0,
+    100.0
+  ],
+  "budgets": [
+    0.001,
+    0.005,
+    0.01,
+    0.02,
+    0.05
+  ],
+  "acr_allocation": "integer",
   "absolute_quality_tolerance": null,
   "solver_time_limit": 0.5,
-  "budget_fallback": "cheapest",
-  "budget_tie_break": "model_order",
+  "icr_fallback": "cheapest",
+  "icr_tie_break": "model_order",
   "pir_definition": "uniform_alpha_minmax_raw_cost"
 }

@@ -1,4 +1,4 @@
-"""Replay every saved run on pooled P/B/G protocols without a training stack."""
+"""Replay every saved run on pooled MCR/ICR/ACR protocols without a training stack."""
 import importlib.metadata
 import json
 import os
@@ -11,12 +11,13 @@ import pandas as pd
 
 from ..datasets.archive import load_study, sha256
 from .._artifacts import transactional_output
+from ..modes import MODE_SCHEMA_VERSION
 from ..datasets.io import load_run
 from ..decision.dense import BatchFrontier
 from ..metrics.oracles import ExactScoreOracle
-from ..decision.fractional import GlobalAllocator
-from ..decision.sweeps import preference_sweep, budget_sweep, global_sweep, pooled_budget_grid
-from ..metrics import prediction_metrics, normalized_pir, frontier_metrics
+from ..decision.fractional import ACRAllocator
+from ..decision.sweeps import mcr_sweep, icr_sweep, acr_sweep, pooled_budget_grid
+from ..metrics import prediction_metrics, normalized_pir
 from ..metrics.sweeps import score_sweep
 from ..metrics.union import union_areas
 from ..plotting.aggregate import cost_points, summarize_cost_bins
@@ -36,21 +37,12 @@ def environment():
 
 
 def _summary(points, mode):
-    keys = {'P':['regret','OA'], 'B':['BVR','BVM','FQR','FSE'], 'G':['GOG','GBV','BU']}[mode]
+    keys = {'MCR':['regret','OA'], 'ICR':['BVR','BVM','FQR','FSE'], 'ACR':['GOG','GBV','BU']}[mode]
     record = dict(points=len(points), assigned_points=int(points.assigned.sum()))
     for key in keys:
         record[key] = points[key].mean()
         record[key+'_defined'] = int(points[key].count())
     return record
-
-
-def _study_areas(cost, quality, low, high, *, duplicate_cost):
-    """An empty intersection is a missing study statistic, not an invalid run."""
-    if not (np.isfinite(low) and np.isfinite(high) and low < high):
-        return dict(cost_min=float(low), cost_max=float(high), duplicate_cost=duplicate_cost,
-                    AUC=np.nan, nAUC=np.nan, connected_AUC=np.nan, connected_nAUC=np.nan,
-                    frontier_status='no_common_cost_interval', connected_status='no_common_cost_interval')
-    return frontier_metrics(cost, quality, low, high, duplicate_cost=duplicate_cost)
 
 
 @transactional_output
@@ -59,7 +51,7 @@ def replay_study(source, output, *, integer_tolerance=None):
     manifest = load_study(source)
     output.mkdir(parents=True, exist_ok=False)
     started = perf_counter()
-    identity = dict(schema_version=1, status='running', source_manifest_sha256=sha256(source/'manifest.json'),
+    identity = dict(schema_version=2, mode_schema_version=MODE_SCHEMA_VERSION, status='running', source_manifest_sha256=sha256(source/'manifest.json'),
                     methods=manifest['methods'], seeds=manifest['seeds'], models=manifest['models'],
                     cost_unit=manifest['cost_unit'], physical_cost_scale=manifest['physical_cost_scale'],
                     protocol_version='orbit-union-v2', primary_pir='uniform_alpha_minmax_raw_cost',
@@ -69,7 +61,7 @@ def replay_study(source, output, *, integer_tolerance=None):
                                      'domain':'Per-seed union of all eight routers and Oracle',
                                      'extension':'Zero below the first point; endpoint above the last; no fictitious ramp',
                                      'aggregation':'Per-seed areas, then seed mean and sample SD'},
-                    oracle_curve='Exact integer half-point-score DP for G; true P/B decisions',
+                    oracle_curve='Exact integer half-point-score DP for ACR; true MCR/ICR decisions',
                     oracle_metric='Fractional randomized empirical oracle for GOG and Oracle BU',
                     environment=environment())
     if 'encoder' in manifest:
@@ -82,10 +74,10 @@ def replay_study(source, output, *, integer_tolerance=None):
         first_truth = next(iter(runs.values()))[1]
         for _, truth, _ in runs.values():
             first_truth.check_alignment(truth)
-            np.testing.assert_array_equal(truth.quality, first_truth.quality)
-            np.testing.assert_array_equal(truth.cost, first_truth.cost)
+            if not np.array_equal(truth.quality, first_truth.quality) or not np.array_equal(truth.cost, first_truth.cost):
+                raise ValueError('All predictors in a study must share the same outcome labels.')
         if oracle is None:
-            oracle = BatchFrontier(GlobalAllocator(first_truth.quality,first_truth.cost))
+            oracle = BatchFrontier(ACRAllocator(first_truth.quality,first_truth.cost))
             exact = ExactScoreOracle(first_truth.quality,first_truth.cost,retain_assignments=True)
         grid, counts = pooled_budget_grid([value[0] for value in runs.values()])
         grid_counts.append(dict(seed=seed, **counts))
@@ -98,15 +90,15 @@ def replay_study(source, output, *, integer_tolerance=None):
             folder.mkdir()
             errors = prediction_metrics(predictions, truth)
             pir_alpha = float(normalized_pir(predictions.quality, predictions.raw_cost, truth.quality, truth.cost))
-            for mode in ('P','B','G'):
+            for mode in ('MCR','ICR','ACR'):
                 decision_start = perf_counter()
                 certificate = None
-                if mode == 'P':
-                    plan = preference_sweep(predictions, manifest['lambdas'])
-                elif mode == 'B':
-                    plan = budget_sweep(predictions, grid)
+                if mode == 'MCR':
+                    plan = mcr_sweep(predictions, manifest['lambdas'])
+                elif mode == 'ICR':
+                    plan = icr_sweep(predictions, grid)
                 else:
-                    plan, certificate = global_sweep(predictions, grid, tolerance=integer_tolerance)
+                    plan, certificate = acr_sweep(predictions, grid, tolerance=integer_tolerance)
                 decision_seconds = perf_counter()-decision_start
                 plan.save(folder/f'{mode}_allocations.npz')
                 table = score_sweep(plan, truth, predictions, oracle=oracle)
@@ -118,20 +110,20 @@ def replay_study(source, output, *, integer_tolerance=None):
                 table.to_parquet(folder/f'{mode}.parquet', index=False, compression='zstd')
                 summary = dict(seed=seed, method=method, mode=mode, **errors, **_summary(table,mode),
                                decision_recipe_seconds=decision_seconds)
-                if mode == 'P':
+                if mode == 'MCR':
                     summary.update(PIR=pir_alpha, PIR_alpha=pir_alpha, PIR_lambda=float(table.regret.mean()))
-                if mode == 'G':
+                if mode == 'ACR':
                     summary.update(highs_calls=int(certificate.milp_called.eq(True).sum()) if 'milp_called' in certificate else 0,
                                    maximum_quality_gap=certificate.integer_gap.max() if 'integer_gap' in certificate else None)
                 seed_summaries.append(summary)
                 raw = table[['parameter','mean_cost','mean_quality']]
                 curves[seed,mode,method] = cost_points(raw, len(truth.query_ids))
-            print(f'Replayed {method} seed={seed}: {len(grid)} shared B/G budgets', flush=True)
+            print(f'Replayed {method} seed={seed}: {len(grid)} shared ICR/ACR budgets', flush=True)
         assigned = np.logical_and.reduce([g.assigned.to_numpy() for g in gs.values()])
         met = np.logical_and.reduce([g.GOG.notna().to_numpy() for g in gs.values()])
-        pd.DataFrame(dict(parameter=grid,G_all_assigned=assigned,G_all_GOG_defined=met)).to_csv(target/'shared_budget_grid.csv',index=False)
+        pd.DataFrame(dict(parameter=grid,ACR_all_assigned=assigned,ACR_all_GOG_defined=met)).to_csv(target/'shared_budget_grid.csv',index=False)
         for row in seed_summaries:
-            if row['mode'] == 'G':
+            if row['mode'] == 'ACR':
                 g = gs[row['method']]
                 row.update(common_assigned_points=int(assigned.sum()), common_GOG_points=int(met.sum()),
                            GOG_on_common_met=g.GOG[met].mean(), GBV_on_common_assigned=g.GBV[assigned].mean(),
@@ -140,17 +132,17 @@ def replay_study(source, output, *, integer_tolerance=None):
                                        raw_cost=first_truth.cost)
         ref = target/'Oracle'
         ref.mkdir()
-        for mode in ('P','B','G'):
-            if mode != 'G':
-                plan = preference_sweep(predicted_oracle,manifest['lambdas']) if mode=='P' else budget_sweep(predicted_oracle,grid)
+        for mode in ('MCR','ICR','ACR'):
+            if mode != 'ACR':
+                plan = mcr_sweep(predicted_oracle,manifest['lambdas']) if mode=='MCR' else icr_sweep(predicted_oracle,grid)
                 plan.save(ref/f'{mode}_allocations.npz')
                 table = score_sweep(plan,first_truth,predicted_oracle,oracle=oracle)
                 row = _summary(table,mode)
-                if mode == 'P':
+                if mode == 'MCR':
                     row.update(PIR=0.,PIR_alpha=0.,PIR_lambda=0.)
             else:
                 table = exact.points(grid)
-                exact.allocations(grid,first_truth.query_ids,first_truth.model_ids).save(ref/'G_allocations.npz')
+                exact.allocations(grid,first_truth.query_ids,first_truth.model_ids).save(ref/'ACR_allocations.npz')
                 table['oracle_fractional_quality'] = oracle.fractional(grid)
                 lo, hi = oracle.prefix['mean_predicted_cost'][[0,-1]]
                 use = (grid>=lo)&(grid>0)
@@ -181,7 +173,7 @@ def replay_study(source, output, *, integer_tolerance=None):
     areas.to_csv(output/'areas_by_seed.csv',index=False)
     pd.DataFrame(grid_counts).to_csv(output/'budget_counts.csv',index=False)
     bins = []
-    for mode in ('P','B','G'):
+    for mode in ('MCR','ICR','ACR'):
         for method in [*manifest['methods'],'Oracle']:
             data = summarize_cost_bins({seed:curves[seed,mode,method] for seed in manifest['seeds']},1)
             bins.append(data.assign(mode=mode,method=method))

@@ -72,7 +72,7 @@ class MLPRouter(BaseRouter):
                 opt_perf.step()
                 epoch_loss += loss.item() * out.shape[0]
             avg = epoch_loss / y_perf.shape[0]
-            logging.info(f"[methods.MLPRouter.py] Epoch {epoch+1}/{epochs}, avg_loss={avg:.6f}")
+            logging.info(f"[MLPRouter] Epoch {epoch+1}/{epochs}, avg_loss={avg:.6f}")
 
         self.model_cost.train()
         opt_cost = make_optimizer(self.model_cost.parameters())

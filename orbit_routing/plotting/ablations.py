@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from ..datasets.archive import sha256
+from .._compat import read_mode_frame
 from .paper import _source
 
 
@@ -44,17 +45,17 @@ def render_analysis(evaluation,output,manifest):
             figures.append(dict(id=name,plot=name+'.png',vector=name+'.pdf',csv=name+'.csv',excel=name+'.xlsx'))
         summary.to_csv(output/'metrics_mean_std.csv',index=False)
     elif 'timing_scope' in manifest:
-        seeds=pd.read_csv(evaluation/'timing_by_seed.csv')
-        repeats=pd.read_csv(evaluation/'timing_repeats.csv')
-        summary=pd.read_csv(evaluation/'timing_mean_std.csv')
+        seeds=read_mode_frame(pd.read_csv(evaluation/'timing_by_seed.csv'))
+        repeats=read_mode_frame(pd.read_csv(evaluation/'timing_repeats.csv'))
+        summary=read_mode_frame(pd.read_csv(evaluation/'timing_mean_std.csv'))
         methods=sorted(seeds.method.unique())
         fig,ax=plt.subplots(figsize=(12,5.5),layout='constrained')
         positions=np.arange(len(methods));width=.24
-        for i,mode in enumerate(('P','B','G')):
+        for i,mode in enumerate(('MCR','ICR','ACR')):
             block=summary[summary['mode'].eq(mode)].set_index('method').loc[methods]
             ax.bar(positions+(i-1)*width,block.ms_per_point_mean,width,yerr=block.ms_per_point_std,label=mode,capsize=2)
         ax.set_xticks(positions,methods,rotation=25,ha='right')
-        ax.set(yscale='log',ylabel='Milliseconds per point',title=f'P/B/G, {manifest["points"]} points, mean ± sample SD across training seeds')
+        ax.set(yscale='log',ylabel='Milliseconds per point',title=f'MCR/ICR/ACR, {manifest["points"]} points, mean ± sample SD across training seeds')
         ax.legend(frameon=False);ax.grid(axis='y',alpha=.15)
         for suffix in ('png','pdf'):fig.savefig(output/f'routing_runtime.{suffix}',dpi=200)
         plt.close(fig)

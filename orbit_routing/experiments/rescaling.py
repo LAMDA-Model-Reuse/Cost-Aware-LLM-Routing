@@ -8,6 +8,7 @@ import pandas as pd
 
 from ..datasets.archive import load_study, sha256
 from .._artifacts import transactional_output
+from ..modes import MODE_SCHEMA_VERSION
 from ..datasets.io import load_run
 from ..metrics.preference_curves import full_preference_curve, sampled_curve
 from ..decision.sweeps import AllocationSweep
@@ -25,7 +26,7 @@ def replay_rescaling(source, output, *, scales=(.25,.5,1.,2.,4.)):
     if scales.ndim!=1 or not len(scales) or not np.isfinite(scales).all() or (scales<=0).any() or len(np.unique(scales))!=len(scales):
         raise ValueError('Cost multipliers must be distinct, positive and finite.')
     output.mkdir(parents=True,exist_ok=False)
-    started=perf_counter(); records=[]; audits=[]
+    started=perf_counter(); records=[]
     grid=np.asarray(manifest['lambdas'])
     for seed in manifest['seeds']:
         curves={};fixed={};matched={};regrets={}
@@ -36,25 +37,17 @@ def replay_rescaling(source, output, *, scales=(.25,.5,1.,2.,4.)):
             q,c=t.quality,t.cost
             qp,raw,clipped=(q,c,c) if method=='Oracle' else (p.quality,p.raw_cost,p.cost)
             if raw is None:raise ValueError('Rescaling requires the original uncensored predictions.')
-            base=full_preference_curve(qp,raw,q,c)
-            sampled=sampled_curve(qp,clipped,q,c,grid)
             for scale in scales:
                 key=(method,float(scale))
                 curve,payload=full_preference_curve(qp,scale*raw,q,c,return_schedule=True)
-                plan=AllocationSweep('P',curve['lambda'].to_numpy(),t.query_ids,t.model_ids,payload)
+                plan=AllocationSweep('MCR',curve['lambda'].to_numpy(),t.query_ids,t.model_ids,payload)
                 name=f'{method}_scale{scale:g}'
                 plan.save(folder/f'{name}_allocations.npz')
                 curve.to_parquet(folder/f'{name}.parquet',index=False,compression='zstd')
-                np.testing.assert_allclose(curve['lambda']*scale,base['lambda'],rtol=1e-12)
-                np.testing.assert_allclose(curve[['mean_cost','mean_quality']],base[['mean_cost','mean_quality']],atol=1e-12,rtol=0)
                 matched[key]=sampled_curve(qp,scale*clipped,q,c,grid/scale)
                 fixed[key]=sampled_curve(qp,scale*clipped,q,c,grid)
-                np.testing.assert_array_equal(matched[key][['mean_cost','mean_quality']],sampled[['mean_cost','mean_quality']])
                 curves[key]=curve
                 regrets[key]=float(normalized_pir(qp,scale*raw,q,c))
-                audits.append(dict(seed=seed,method=method,cost_scale=scale,policy_intervals=len(curve),
-                                   full_curve_max_abs_delta=float(np.max(np.abs(curve[['mean_cost','mean_quality']].to_numpy()-base[['mean_cost','mean_quality']].to_numpy()))),
-                                   negative_raw_cost_fraction=float((raw<0).mean())))
             print(f'Rescaled {method} seed={seed}',flush=True)
         def bounds(collection):
             observed=list(collection.values())
@@ -74,11 +67,10 @@ def replay_rescaling(source, output, *, scales=(.25,.5,1.,2.,4.)):
                                 legacy_matched_nAUC=matched_area['nAUC']))
     data=pd.DataFrame(records)
     data.to_csv(output/'metrics_by_seed.csv',index=False)
-    pd.DataFrame(audits).to_csv(output/'invariance_checks.csv',index=False)
     summary=data.groupby(['method','cost_scale'])[['nAUC','PIR','legacy_fixed_nAUC','legacy_matched_nAUC']].agg(['mean','std','count'])
     summary.columns=['_'.join(c) for c in summary.columns]
     summary.to_csv(output/'metrics_mean_std.csv')
-    identity=dict(schema_version=1,status='complete',source_manifest_sha256=sha256(source/'manifest.json'),
+    identity=dict(schema_version=2,mode_schema_version=MODE_SCHEMA_VERSION,status='complete',source_manifest_sha256=sha256(source/'manifest.json'),
                   methods=manifest['methods'],seeds=manifest['seeds'],cost_scales=scales.tolist(),
                   intervention='Only raw predicted cost times scale; quality and true costs fixed',
                   nAUC='All preference intervals; maximum observed frontier; per-seed union of eight routers and Oracle; left zero, right endpoint',

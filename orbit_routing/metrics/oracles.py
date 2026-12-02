@@ -55,4 +55,4 @@ class ExactScoreOracle:
         indexes = np.searchsorted(self.cost,budgets,side='right')-1
         payload = dict(self.assignment_data,assigned=indexes>=0,
                        oracle_target_score=np.where(indexes>=0,self.score[indexes],-1))
-        return AllocationSweep('G',budgets,tuple(query_ids),tuple(model_ids),payload)
+        return AllocationSweep('ACR',budgets,tuple(query_ids),tuple(model_ids),payload)

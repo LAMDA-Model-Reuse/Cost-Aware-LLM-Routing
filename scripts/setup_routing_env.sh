@@ -14,7 +14,7 @@ fi
 # a matching CUDA build if accelerator training is required.
 "$venv_dir/bin/python" -m pip install \
   --extra-index-url https://download.pytorch.org/whl/cpu \
-  -c constraints.txt '.[paper,legacy]'
+  -c constraints.txt '.[paper,train]'
 "$venv_dir/bin/python" -m pip check
 "$venv_dir/bin/python" -m pip freeze > "$venv_dir/requirements-resolved.txt"
 echo "Ready: $venv_dir/bin/python"

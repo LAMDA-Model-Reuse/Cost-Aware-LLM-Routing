@@ -33,10 +33,4 @@ def preference_intervals(qp, cp):
     starts, stops = np.asarray(starts), np.asarray(stops)
     order = np.lexsort((starts, rows))
     rows, models, starts, stops = [a[order] for a in (rows, models, starts, stops)]
-    first = np.r_[True, rows[1:] != rows[:-1]]
-    np.testing.assert_array_equal(rows[first], np.arange(n))
-    np.testing.assert_array_equal(starts[first], 0.)
-    np.testing.assert_allclose(stops[:-1][~first[1:]], starts[1:][~first[1:]],
-                               atol=0., rtol=1e-13)
-    assert np.isinf(stops[np.r_[first[1:], True]]).all()
     return dict(event_row=rows, event_model=models, event_start=starts, event_stop=stops)

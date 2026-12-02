@@ -11,9 +11,10 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from ..decision import BudgetDecision, GlobalDecision, PreferenceDecision
+from ..decision import ICRDecision, ACRDecision, MCRDecision
 from .._artifacts import transactional_output
-from ..decision.fractional import GlobalAllocator
+from ..modes import MODE_SCHEMA_VERSION
+from ..decision.fractional import ACRAllocator
 from ..metrics import integrated_preference_regret, normalized_pir, prediction_metrics, score_decision
 
 
@@ -21,13 +22,13 @@ from ..metrics import integrated_preference_regret, normalized_pir, prediction_m
 class EvaluationConfig:
     lambdas: tuple[float,...]
     budgets: tuple[float,...]
-    global_allocation: str = 'integer'
+    acr_allocation: str = 'integer'
     absolute_quality_tolerance: float | None = None
     solver_time_limit: float = .5
-    budget_fallback: str = 'cheapest'
-    budget_tie_break: str = 'model_order'
+    icr_fallback: str = 'cheapest'
+    icr_tie_break: str = 'model_order'
     pir_definition: str = 'uniform_alpha_minmax_raw_cost'
-    protocol_version: str = 'orbit-pbg-v1'
+    protocol_version: str = 'orbit-routing-v2'
 
     def __post_init__(self):
         for name in ['lambdas','budgets']:
@@ -43,14 +44,14 @@ def evaluate_run(predictions, truth, metadata, config, output):
     truth.check_alignment(predictions)
     output = Path(output)
     output.mkdir(parents=True,exist_ok=False)
-    makers = {'P':PreferenceDecision(),
-              'B':BudgetDecision(fallback=config.budget_fallback,tie_break=config.budget_tie_break),
-              'G':GlobalDecision(allocation=config.global_allocation,quality_tolerance=config.absolute_quality_tolerance,
+    makers = {'MCR':MCRDecision(),
+              'ICR':ICRDecision(fallback=config.icr_fallback,tie_break=config.icr_tie_break),
+              'ACR':ACRDecision(allocation=config.acr_allocation,quality_tolerance=config.absolute_quality_tolerance,
                                  time_limit=config.solver_time_limit)}
     errors = prediction_metrics(predictions,truth)
     if config.pir_definition=='uniform_alpha_minmax_raw_cost' and predictions.raw_cost is None:
         raise ValueError('Uniform-alpha PIR requires raw, uncensored predicted costs; no clipped-cost fallback is allowed.')
-    oracle = GlobalAllocator(truth.quality,truth.cost)
+    oracle = ACRAllocator(truth.quality,truth.cost)
     records = []
     schema = pa.schema([('mode',pa.string()),('point_index',pa.int64()),('parameter',pa.float64()),
                         ('status',pa.string()),('request_index',pa.list_(pa.int32())),
@@ -59,14 +60,14 @@ def evaluate_run(predictions, truth, metadata, config, output):
     started = perf_counter()
     with pq.ParquetWriter(output/'assignments.parquet',schema,compression='zstd') as writer:
         for mode,maker in makers.items():
-            grid = config.lambdas if mode=='P' else config.budgets
+            grid = config.lambdas if mode=='MCR' else config.budgets
             for index,value in enumerate(grid):
                 start = perf_counter()
                 decision = maker.solve(predictions,float(value))
                 elapsed = perf_counter()-start
                 if decision.status=='uncertified':
-                    raise RuntimeError(f'G point {index} exceeds the requested quality-gap tolerance: {decision.certificate}')
-                row = score_decision(decision,truth,predictions=predictions,global_oracle=oracle)
+                    raise RuntimeError(f'ACR point {index} exceeds the requested quality-gap tolerance: {decision.certificate}')
+                row = score_decision(decision,truth,predictions=predictions,acr_oracle=oracle)
                 row.update(point_index=index,decision_seconds=elapsed,**errors)
                 row.update({f'certificate_{key}':value for key,value in decision.certificate.items()})
                 records.append(row)
@@ -83,7 +84,7 @@ def evaluate_run(predictions, truth, metadata, config, output):
     points = pd.DataFrame(records)
     points.to_parquet(output/'operating_points.parquet',index=False)
     points.to_csv(output/'operating_points.csv',index=False)
-    primary = {'P':['regret','OA'],'B':['BVR','BVM','FQR','FSE'],'G':['GOG','GBV','BU']}
+    primary = {'MCR':['regret','OA'],'ICR':['BVR','BVM','FQR','FSE'],'ACR':['GOG','GBV','BU']}
     summaries = []
     for mode,keys in primary.items():
         block = points[points['mode'].eq(mode)]
@@ -92,14 +93,14 @@ def evaluate_run(predictions, truth, metadata, config, output):
             valid = block[key].dropna()
             record[key] = float(valid.mean()) if len(valid) else None
             record[key+'_defined_points'] = len(valid)
-        if mode=='P':
+        if mode=='MCR':
             record['PIR_lambda'] = integrated_preference_regret(block.regret.to_numpy())
             if predictions.raw_cost is not None:
                 record['PIR_alpha'] = float(normalized_pir(predictions.quality,predictions.raw_cost,truth.quality,truth.cost))
             record['PIR'] = record['PIR_alpha' if config.pir_definition=='uniform_alpha_minmax_raw_cost' else 'PIR_lambda']
         summaries.append(record)
     pd.DataFrame(summaries).to_csv(output/'metrics.csv',index=False)
-    manifest = dict(schema_version=1,run=metadata,protocol=asdict(config),query_ids=list(truth.query_ids),
+    manifest = dict(schema_version=2,mode_schema_version=MODE_SCHEMA_VERSION,run=metadata,protocol=asdict(config),query_ids=list(truth.query_ids),
                     model_ids=list(truth.model_ids),cost_unit=truth.cost_unit,physical_cost_scale=truth.physical_cost_scale,
                     assignment_format='Sparse row/model/probability coordinates for every parameter; reconstruct dense (N,M) by setting listed entries.',
                     elapsed_seconds=perf_counter()-started,python=platform.python_version(),

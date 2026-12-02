@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 
 from .integer import integer_policy
-from .fractional import GlobalAllocator
+from .fractional import ACRAllocator
 
 
 class BatchFrontier:
@@ -70,7 +70,7 @@ class BatchFrontier:
         costs = self.prefix["mean_predicted_cost"]
         eps = 64 * np.finfo(float).eps * max(1., costs[-1])
         if budgets.min() < costs[0] - eps:
-            raise ValueError("B witness below minimum predicted batch cost")
+            raise ValueError("ICR witness below minimum predicted batch cost")
         budgets_for_search = np.maximum(budgets, costs[0])
         prefix_len = np.searchsorted(costs, budgets_for_search, side="right") - 1
         values = {key: series[prefix_len].copy() for key, series in self.prefix.items()}

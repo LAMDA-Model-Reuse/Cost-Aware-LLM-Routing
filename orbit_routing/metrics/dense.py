@@ -1,4 +1,4 @@
-"""Exact interval-based scoring of dense B sweeps; no router or training imports."""
+"""Exact interval-based scoring of dense ICR sweeps; no router or training imports."""
 import numpy as np
 import pandas as pd
 from ..decision.intervals import selection_intervals
@@ -20,8 +20,8 @@ def budget_protocol(grid, qp, cp, q, c, *, full_batch=False):
     eligible = np.searchsorted(np.sort(cheapest), grid, side="right")
     row, _, model, start, stop = selection_intervals(qp, cp, cheapest_fallback=full_batch)
     if full_batch:
-        # Means and G budget witnesses use all requests. Feasibility diagnostics below
-        # condition on requests with a truly affordable candidate, as specified for B.
+        # Means and ACR budget witnesses use all requests. Feasibility diagnostics below
+        # condition on requests with a truly affordable candidate, as specified for ICR.
         full_means = {
             name: interval_sum(grid, start, stop, matrix[row, model]) / len(q)
             for name, matrix in (("mean_cost", c), ("mean_quality", q), ("mean_predicted_quality", qp))

@@ -21,51 +21,51 @@
   const qt = sub(v("q"), row(i, op(","), ji)), ct = sub(v("c"), row(i, op(","), ji));
   const sC = sub(v("s"), v("C"));
   const Unorm = both(v("U"), ij, words("norm"));
-  const RP = sub(v("R"), v("P")), Rnorm = both(v("R"), v("P"), words("norm"));
+  const regretMCR = sub(v("R"), words("MCR")), Rnorm = both(v("R"), words("MCR"), words("norm"));
   const selectedUnorm = both(v("U"), row(i, op(","), ji), words("norm"));
   const avg = expression => row(frac(n(1), N), sum("i", "N"), expression);
   const indicator = expression => row(v("I"), par(expression));
   const positive = expression => sub(par(expression), op("+"));
   const metric = name => v(name);
-  const Qoracle = sub(v("Q"), row(v("G"), op(","), words("oracle"))), Qbar = sub(bar(v("Q")), v("G")), Cbar = sub(bar(v("C")), v("G"));
+  const Qoracle = sub(v("Q"), row(words("ACR"), op(","), words("oracle"))), Qbar = sub(bar(v("Q")), words("ACR")), Cbar = sub(bar(v("C")), words("ACR"));
   const equation = (label, body) => `<div class="equation" tabindex="0" role="group" aria-label="${label}"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block">${body}</math></div>`;
   const card = (title, body, wide = false) => `<article class="metric-card${wide ? " wide" : ""}"><h3>${title}</h3>${body}</article>`;
   const grid = cards => '<div class="metric-grid">' + cards.join('') + '</div>';
-  const policyP = sub(hat(v("π")), row(v("P"), op(","), i));
-  const policyB = sub(hat(v("π")), row(v("B"), op(","), i));
+  const policyMCR = sub(hat(v("π")), row(words("MCR"), op(","), i));
+  const policyICR = sub(hat(v("π")), row(words("ICR"), op(","), i));
   const pi = sub(v("π"), i);
   const chosenQ = sub(hat(v("q")), row(i, op(","), pi));
   const chosenC = sub(hat(v("c")), row(i, op(","), pi));
-  const oracleQualityB = sub(v("q"), row(i, op(","), words("oracle")));
-  const P = {
+  const oracleQualityICR = sub(v("q"), row(i, op(","), words("oracle")));
+  const MCR = {
     title: "MCR · Metric formulas",
-    objective: equation("Preference routing: maximize predicted quality minus lambda times predicted cost", row(policyP, par(lambda), op("∈"), argmax(j), par(row(qhat, op("−"), lambda, chat)))),
+    objective: equation("Marginal-Cost Routing: maximize predicted quality minus lambda times predicted cost", row(policyMCR, par(lambda), op("∈"), argmax(j), par(row(qhat, op("−"), lambda, chat)))),
     html: grid([
       card('PIR · Preference-Integrated Regret',
         equation("Normalized regret at alpha", row(Rnorm, par(alpha), op("="), avg(bracket(row(max(j), Unorm, par(alpha), op("−"), selectedUnorm, par(alpha)))))) +
         equation("PIR integrates normalized regret uniformly over alpha", row(metric("PIR"), op("="), sub(v("E"), row(alpha, op("∼"), v("U"), par(row(n(0), op(","), n(1))))), bracket(row(Rnorm, par(alpha))), op("="), tag("msubsup", op("∫") + n(0) + n(1)), Rnorm, par(alpha), words(" d"), alpha)) +
-        equation("Normalized regret relation for alpha less than one", row(Rnorm, par(alpha), op("="), frac(row(RP, par(lambda)), row(n(1), op("+"), lambda, sC)), op(","), words("  "), n(0), op("≤"), alpha, op("&lt;"), n(1))) +
+        equation("Normalized regret relation for alpha less than one", row(Rnorm, par(alpha), op("="), frac(row(regretMCR, par(lambda)), row(n(1), op("+"), lambda, sC)), op(","), words("  "), n(0), op("≤"), alpha, op("&lt;"), n(1))) +
         equation("Bounds on normalized regret and PIR", row(n(0), op("≤"), Rnorm, par(alpha), op("≤"), n(1), op(","), words("  "), n(0), op("≤"), metric("PIR"), op("≤"), n(1))), true)
     ])
   };
-  const B = {
+  const ICR = {
     title: "ICR · Metric formulas",
-    objective: equation("Budget routing: maximize predicted quality among predicted feasible models", row(policyB, par(b), op("∈"), argmax(row(j, op(":"), chat, op("≤"), b)), qhat)),
+    objective: equation("Individual-Cost Routing: maximize predicted quality among predicted feasible models", row(policyICR, par(b), op("∈"), argmax(row(j, op(":"), chat, op("≤"), b)), qhat)),
     html: grid([
       card('BVR · Budget Violation Rate',
         equation("Budget violation rate", row(metric("BVR"), par(b), op("="), avg(par(row(n(1), op("−"), Fi)))))),
       card('BVM · Budget Violation Magnitude',
         equation("Average positive excess cost", row(metric("BVM"), par(b), op("="), avg(positive(row(ct, op("−"), b)))))),
       card('FQR · Feasible Quality Regret',
-        equation("Feasible quality regret, defined only for a nonempty feasible set", row(metric("FQR"), par(b), op("="), frac(row(sum("i", "N"), Fi, bracket(row(oracleQualityB, par(b), op("−"), qt))), row(sum("i", "N"), Fi)))) +
+        equation("Feasible quality regret, defined only for a nonempty feasible set", row(metric("FQR"), par(b), op("="), frac(row(sum("i", "N"), Fi, bracket(row(oracleQualityICR, par(b), op("−"), qt))), row(sum("i", "N"), Fi)))) +
         equation("Condition for FQR to be defined", row(sum("i", "N"), Fi, op("&gt;"), n(0)))),
       card('FSE · Feasibility Set Error',
         equation("Feasibility set error across eligible query-model pairs", row(metric("FSE"), par(b), op("="), frac(n(1), row(N, K)), sum("i", "N"), sum("j", "K"), indicator(row(par(row(chat, op("≤"), b)), op("≠"), par(row(cij, op("≤"), b)))))))
     ])
   };
-  const G = {
+  const ACR = {
     title: "ACR · Metric formulas",
-    objective: equation("Global routing objective", row(max(v("π")), avg(chosenQ))) +
+    objective: equation("Aggregate-Cost Routing objective", row(max(v("π")), avg(chosenQ))) +
       equation("Global average cost constraint", row(avg(chosenC), op("≤"), beta)),
     html: grid([
       card('GOG · Global Oracle Gap',
@@ -77,5 +77,5 @@
         equation("Global budget utilization at positive budgets", row(metric("BU"), par(beta), op("="), frac(row(Cbar, par(beta)), beta), op(","), words("  "), beta, op("&gt;"), n(0))), true)
     ])
   };
-  window.ORBIT_METRICS = {P, B, G};
+  window.ORBIT_METRICS = {MCR, ICR, ACR};
 })();

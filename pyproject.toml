@@ -17,17 +17,6 @@ plot = ["matplotlib>=3.8,<3.12"]
 paper = ["matplotlib>=3.8,<3.12", "openpyxl>=3.1,<4", "threadpoolctl>=3,<4"]
 train = ["torch>=2.4,<2.9", "scikit-learn>=1.5,<1.7", "torch-geometric>=2.6,<2.8",
          "saverouter @ git+https://github.com/LAMDA-Model-Reuse/SaveRouter.git@95532ccce659377d2aa1a651c9908ec631c385b5"]
-# Compatibility scripts run from the checkout; the wheel contains orbit_routing.
-legacy = ["orbit-routing-eval[train]", "torchvision>=0.23,<0.24",
-          "transformers>=4.45,<4.58", "sentence-transformers>=5.4,<6",
-          "datasets>=2.20,<4.5", "huggingface-hub>=0.24,<0.36",
-          "clip @ git+https://github.com/openai/CLIP.git@d05afc436d78f1c48dc0dbf8e5980a9d471f35f6",
-          "routefm-router @ git+https://github.com/LAMDA-Model-Reuse/RouteFM.git@3e23c7d903f7d7e1b943d0c867fadfdb3eb23eb1",
-          "numba>=0.59,<0.62", "llvmlite>=0.42,<0.45", "pynndescent>=0.5.12,<0.5.14",
-          "umap-learn>=0.5.7,<0.6", "hdbscan>=0.8.37,<0.9", "peft>=0.11,<0.19",
-          "openai>=1.30,<3.0", "requests>=2.31,<3", "Pillow>=10,<13"]
-generate = ["litellm>=1.60,<2", "PyYAML>=6,<7", "pydantic>=2.12,<3",
-            "python-dotenv==1.0.1", "tqdm>=4.67,<5"]
 
 [project.scripts]
 orbit-eval = "orbit_routing.cli:main"

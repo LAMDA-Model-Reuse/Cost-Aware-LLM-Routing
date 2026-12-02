@@ -5,7 +5,6 @@ from pathlib import Path
 import shutil
 from time import perf_counter
 
-import numpy as np
 import pandas as pd
 
 from .._artifacts import transactional_output
@@ -70,12 +69,9 @@ def train_study(source,output,*,methods=None,seeds=None):
                 start=perf_counter()
                 predictions=predictor.predict(query_ids=query_ids,model_ids=models,query_frame=test)
                 prediction_seconds=perf_counter()-start
-                old,truth,metadata=load_run(source/'predictions'/f'{method}_seed{seed}.npz')
+                _,truth,metadata=load_run(source/'predictions'/f'{method}_seed{seed}.npz')
                 if truth.query_ids!=query_ids:raise ValueError('Test outcomes and query identities differ.')
-                record=dict(predictor.training_metadata,setup_seconds=setup_seconds,prediction_seconds=prediction_seconds,
-                            quality_max_absolute_change=float(np.max(np.abs(old.quality-predictions.quality))),
-                            raw_cost_max_absolute_change=float(np.max(np.abs(old.raw_cost-predictions.raw_cost))),
-                            cost_max_absolute_change=float(np.max(np.abs(old.cost-predictions.cost))))
+                record=dict(predictor.training_metadata,setup_seconds=setup_seconds,prediction_seconds=prediction_seconds)
                 measurements.append(record)
                 metadata.update(record,training_timing_status='Measured in this retraining run',
                                 training_inputs_sha256=sha256(inputs/'manifest.json'),

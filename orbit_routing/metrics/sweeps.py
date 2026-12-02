@@ -4,7 +4,7 @@ import pandas as pd
 
 from .dense import budget_protocol, interval_sum
 from ..decision.dense import BatchFrontier
-from ..decision.fractional import GlobalAllocator
+from ..decision.fractional import ACRAllocator
 
 
 def realized_means(plan, matrix):
@@ -12,9 +12,9 @@ def realized_means(plan, matrix):
     if matrix.shape != (len(plan.query_ids), len(plan.model_ids)):
         raise ValueError('Outcome shape differs from allocation identity.')
     p, n = plan.payload, len(matrix)
-    if plan.mode == 'P' and 'choices' in p:
+    if plan.mode == 'MCR' and 'choices' in p:
         return matrix[np.arange(n), p['choices']].mean(axis=1)
-    if plan.mode == 'B' or (plan.mode == 'P' and 'event_row' in p):
+    if plan.mode == 'ICR' or (plan.mode == 'MCR' and 'event_row' in p):
         values = matrix[p['event_row'], p['event_model']]
         return interval_sum(plan.parameters, p['event_start'], p['event_stop'], values)/n
     if 'oracle_target_score' in p:
@@ -55,7 +55,7 @@ def score_sweep(plan, truth, predictions, *, oracle=None):
     q, c, grid = truth.quality, truth.cost, plan.parameters
     means = {key:realized_means(plan, matrix) for key, matrix in [('mean_quality',q), ('mean_cost',c)]}
     result = pd.DataFrame(dict(parameter=grid, assigned=plan.assigned, **means))
-    if plan.mode == 'P':
+    if plan.mode == 'MCR':
         rows = np.arange(len(q))
         regrets, agreements = [], []
         for index, value in enumerate(grid):
@@ -65,13 +65,13 @@ def score_sweep(plan, truth, predictions, *, oracle=None):
             regrets.append((optimum-selected).mean())
             agreements.append((optimum == selected).mean())
         result['regret'], result['OA'] = regrets, agreements
-    elif plan.mode == 'B':
+    elif plan.mode == 'ICR':
         scored = budget_protocol(grid, predictions.quality, predictions.cost, q, c, full_batch=True)
         for key in scored:
             if key not in result:
                 result[key] = scored[key]
     else:
-        oracle = BatchFrontier(GlobalAllocator(q,c)) if oracle is None else oracle
+        oracle = BatchFrontier(ACRAllocator(q,c)) if oracle is None else oracle
         if not np.array_equal(oracle.allocator.q,q) or not np.array_equal(oracle.allocator.c,c):
             raise ValueError('Oracle outcomes differ from the evaluation truth.')
         optimum = oracle.fractional(grid)

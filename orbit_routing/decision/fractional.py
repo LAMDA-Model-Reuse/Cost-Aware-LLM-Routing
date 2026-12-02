@@ -3,7 +3,7 @@ import numpy as np
 from .._validation import matrices, one_hot
 
 
-def preference_choices(q, c, lam):
+def mcr_choices(q, c, lam):
     """Choose the cheapest utility maximizer from validated prediction matrices."""
     if not np.isfinite(lam) or lam < 0:
         raise ValueError("lambda must be finite and nonnegative.")
@@ -12,13 +12,13 @@ def preference_choices(q, c, lam):
     return np.argmin(np.where(utility == utility.max(axis=1, keepdims=True), c, np.inf), axis=1)
 
 
-def preference_policy(quality, cost, lam):
+def mcr_policy(quality, cost, lam):
     q, c = matrices(quality, cost)
-    return one_hot(preference_choices(q, c, lam), q.shape[1])
+    return one_hot(mcr_choices(q, c, lam), q.shape[1])
 
 
-def budget_policy(quality, cost, budget):
-    """Strict B policy; return None if any query has no feasible candidate."""
+def icr_policy(quality, cost, budget):
+    """Strict ICR policy; return None if any query has no feasible candidate."""
     q, c = matrices(quality, cost)
     if not np.isfinite(budget) or budget < 0:
         raise ValueError("Budget must be finite and nonnegative.")
@@ -31,7 +31,7 @@ def budget_policy(quality, cost, budget):
     return one_hot(choices, q.shape[1]), 0.0
 
 
-class GlobalAllocator:
+class ACRAllocator:
     """Exact fractional multiple-choice knapsack via per-row concave hulls.
 
 Randomization is per query. The budget bounds expected batch-average cost,

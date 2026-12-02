@@ -1,0 +1,30 @@
+{
+  "_comment": "LLMRouterBench Performance-Cost subset adapted to the ORBIT protocol.",
+  "modality": "text",
+  "voting": "weighted",
+  "seed": 44,
+  "description_path": "model_descriptions.json",
+  "device": "cpu",
+  "dataset": {
+    "name": "LLMRouterBench"
+  },
+  "embeddings": {
+    "text_model": "Qwen/Qwen3-Embedding-0.6B",
+    "image_model": null,
+    "normalize": true,
+    "training": false,
+    "out_dim": 1024,
+    "device": "cpu",
+    "max_length": 32768,
+    "feature_sha256": "8bc7002318cdb3cae0f9550783a4174b1046a854797020e3bad0490852bc8be9"
+  },
+  "method": "UniRoute",
+  "num_clusters": 10,
+  "kmeans_iterations": 100,
+  "training": {
+    "lr": 0.005,
+    "epochs": 5,
+    "batch_size": 64
+  },
+  "split_seed": 42
+}

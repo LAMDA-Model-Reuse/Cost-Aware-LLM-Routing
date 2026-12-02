@@ -7,6 +7,7 @@ import pandas as pd
 
 from ..datasets.archive import sha256
 from .._artifacts import transactional_output
+from .._compat import read_mode_frame, read_analysis_metadata
 
 
 def _source(output, name, data, metadata, **tables):
@@ -29,18 +30,18 @@ def render_paper(evaluation, output, *, carbon_intensity=None):
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     evaluation, output = Path(evaluation), Path(output)
-    manifest = json.loads((evaluation/'manifest.json').read_text())
+    manifest = read_analysis_metadata(json.loads((evaluation/'manifest.json').read_text()))
     if manifest.get('status')!='complete':
-        raise ValueError('Paper figures require a completed, verified study replay.')
+        raise ValueError('Figures require a completed study replay.')
     if 'cost_scales' in manifest or 'timing_scope' in manifest:
         if carbon_intensity is not None:
             raise ValueError('Carbon unit views require an energy study evaluation.')
         from .ablations import render_analysis
         return render_analysis(evaluation,output,manifest)
     output.mkdir(parents=True,exist_ok=False)
-    binned = pd.read_parquet(evaluation/'plot_binned_mean_std.parquet')
-    samples = pd.read_csv(evaluation/'metrics_by_seed.csv')
-    summary = pd.read_csv(evaluation/'metrics_mean_std.csv')
+    binned = read_mode_frame(pd.read_parquet(evaluation/'plot_binned_mean_std.parquet'))
+    samples = read_mode_frame(pd.read_csv(evaluation/'metrics_by_seed.csv'))
+    summary = read_mode_frame(pd.read_csv(evaluation/'metrics_mean_std.csv'))
     methods = [*manifest['methods'],'Oracle']
     colors = dict(zip(manifest['methods'],plt.get_cmap('tab10').colors));colors['Oracle']='#222222'
     units = manifest['cost_unit']
@@ -65,7 +66,7 @@ def render_paper(evaluation, output, *, carbon_intensity=None):
     if conversion is not None:
         meta['unit_conversion'] = conversion
     figures = []
-    for name,modes in [('PBG',['P','B','G']),('P',['P']),('B',['B']),('G',['G'])]:
+    for name,modes in [('MCR_ICR_ACR',['MCR','ICR','ACR']),('MCR',['MCR']),('ICR',['ICR']),('ACR',['ACR'])]:
         fig,axes=plt.subplots(1,len(modes),figsize=(6*len(modes),5.5),squeeze=False,sharey=True,layout='constrained')
         for ax,mode in zip(axes[0],modes):
             for method in methods:
@@ -73,7 +74,7 @@ def render_paper(evaluation, output, *, carbon_intensity=None):
                 band=points.set_index('bin_id').reindex(range(int(points.bin_id.min()),int(points.bin_id.max())+1))
                 ax.fill_between(band.physical_mean_cost,band.quality_lower,band.quality_upper,color=colors[method],alpha=.18,lw=0)
                 visible=points.quality_std.gt(0)
-                if mode=='P':
+                if mode=='MCR':
                     ax.errorbar(points.physical_mean_cost[visible],points.mean_quality[visible],yerr=points.quality_std[visible],
                                 fmt='none',ecolor=colors[method],elinewidth=.6,capsize=1.5)
                 ax.plot(points.physical_mean_cost,points.mean_quality,label=method,color=colors[method],lw=1.2)
@@ -92,7 +93,7 @@ def render_paper(evaluation, output, *, carbon_intensity=None):
     # The error-vs-decision analysis retains all individual seeds and avoids
     # treating budget points from the same fitted router as independent samples.
     from scipy.stats import spearmanr
-    comparisons=[('P','quality_mae','PIR'),('B','cost_mae','BVR'),('B','quality_mae','FQR'),('G','quality_mae','GOG')]
+    comparisons=[('MCR','quality_mae','PIR'),('ICR','cost_mae','BVR'),('ICR','quality_mae','FQR'),('ACR','quality_mae','GOG')]
     fig,axes=plt.subplots(1,4,figsize=(18,4.8),layout='constrained')
     associations=[]
     data=samples[samples.method.ne('Oracle')]

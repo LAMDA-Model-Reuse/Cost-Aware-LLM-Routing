@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "Please cite this software repository and the exact archived version you use. No paper DOI is assigned to this development snapshot."
-title: "ORBIT: LLM Routing Evaluation"
+message: "Please cite this software repository and the exact version you use."
+title: "ORBIT: Cost-Aware LLM Routing"
 type: software
 authors:
   - name: LAMDA-ORBIT

@@ -8,6 +8,7 @@ import pandas as pd
 
 from .._artifacts import transactional_output
 from ..datasets.archive import sha256
+from .._compat import read_mode_frame
 
 
 def _format(mean, std, digits=4):
@@ -28,7 +29,7 @@ def render_tables(results, output, suite):
         root = results/name
         metadata = json.loads((root/'manifest.json').read_text())
         sources[name] = sha256(root/'manifest.json')
-        samples = pd.read_csv(root/'metrics_by_seed.csv')
+        samples = read_mode_frame(pd.read_csv(root/'metrics_by_seed.csv'))
         methods = [*metadata['methods'], 'Oracle']
         factor = metadata['physical_cost_scale']
         energy = metadata['cost_unit'] == 'J'
@@ -58,8 +59,8 @@ def render_tables(results, output, suite):
         for unit,scale in units:
             for key in ['mae','rmse']:
                 errors[f'{unit} {key.upper()}'] = ('cost_'+key,scale,6 if unit=='USD' else 4)
-        save('prediction_errors',aggregate(samples[samples['mode'].eq('P')],errors,order=metadata['methods']))
-        for mode, keys in {'P':['PIR','OA'],'B':['BVR','BVM','FQR','FSE'],'G':['GOG','GBV','BU']}.items():
+        save('prediction_errors',aggregate(samples[samples['mode'].eq('MCR')],errors,order=metadata['methods']))
+        for mode, keys in {'MCR':['PIR','OA'],'ICR':['BVR','BVM','FQR','FSE'],'ACR':['GOG','GBV','BU']}.items():
             columns = {}
             for key in keys:
                 if key in ['BVM','GBV']:
@@ -92,11 +93,11 @@ def render_tables(results, output, suite):
             targets += [('Carbon',r['output']) for r in suite.get('carbon_timing',[]) if r['study']==name]
             for label,folder in targets:
                 root=results/folder;sources[folder]=sha256(root/'manifest.json')
-                stats=pd.read_csv(root/'timing_mean_std.csv').set_index(['method','mode'])
-                for mode in ['P','B','G']:
+                stats=read_mode_frame(pd.read_csv(root/'timing_mean_std.csv')).set_index(['method','mode'])
+                for mode in ['MCR','ICR','ACR']:
                     columns[f'{label} {mode}']=[_format(stats.loc[(m,mode),'ms_per_point_mean'],stats.loc[(m,mode),'ms_per_point_std']) for m in metadata['methods']]
             document.append('<p>Routing runtime: ms per parameter point for the complete test batch; excludes encoding and predictor inference. '
-                            'Single CPU/thread, 50 points, one warm-up and six balanced repeats per seed. G tolerance: 1/N.</p>')
+                            'Single CPU/thread, 50 points, one warm-up and six balanced repeats per seed. ACR tolerance: 1/N.</p>')
             save('routing_runtime_ms_per_point',pd.DataFrame(columns))
     document.append('</body></html>')
     (output/'report.html').write_text('\n'.join(document),encoding='utf-8')

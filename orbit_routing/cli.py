@@ -10,9 +10,16 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog='orbit-eval',description=__doc__)
     parser.add_argument('--version',action='version',version=__version__)
     commands = parser.add_subparsers(dest='command',required=True)
+    energy = commands.add_parser('energy-costs', help='Compute energy and carbon labels from completion tokens and model mappings')
+    energy.add_argument('input', type=Path, help='Parquet table with model_id and completion_tokens columns')
+    energy.add_argument('--output', type=Path, required=True)
+    energy.add_argument('--mapping', type=Path, default=Path('configs/model_pools/llmrouterbench_energy/model_mapping.csv'))
+    energy.add_argument('--profiles', type=Path, default=Path('configs/model_pools/llmrouterbench_energy/energy_profiles.csv'))
+    energy.add_argument('--carbon-intensity', type=float, default=400.0, help='Electricity carbon intensity in gCO2e/kWh')
+    energy.add_argument('--scale', type=float, help='Fixed normalization scale in joules; default is the maximum across all input rows')
     reproduce = commands.add_parser('reproduce', help='Run a frozen experiment suite covering one or both encoders')
     reproduce.add_argument('--suite', choices=['quick','full','minilm','qwen3'], default='quick')
-    reproduce.add_argument('--data', type=Path, default=Path('results/frozen/portable_studies'))
+    reproduce.add_argument('--data', type=Path, default=Path('data/studies'))
     reproduce.add_argument('--output', type=Path)
     reproduce.add_argument('--plan', action='store_true', help='Print tasks without reading data or creating outputs')
     reproduce.add_argument('--resume', action='store_true', help='Verify completed task hashes and continue an interrupted suite')
@@ -26,14 +33,14 @@ def main(argv=None):
     study.add_argument('study',type=Path)
     study.add_argument('--output',type=Path,required=True)
     study.add_argument('--integer-tolerance',type=float,help='Absolute mean-quality gap; default 1/N. Paper suites supply their frozen tolerance.')
-    plot = commands.add_parser('plot',help='Render P/B/G figures and export per-figure Excel/CSV source data')
+    plot = commands.add_parser('plot',help='Render MCR/ICR/ACR figures and export per-figure Excel/CSV source data')
     plot.add_argument('evaluation',type=Path)
     plot.add_argument('--output',type=Path,required=True)
     plot.add_argument('--carbon-intensity',type=float,help='Render an energy evaluation in gCO2e using this gCO2e/kWh intensity')
     scaling = commands.add_parser('rescale',help='Replay the raw-cost rescaling study with all preference switches')
     scaling.add_argument('study',type=Path)
     scaling.add_argument('--output',type=Path,required=True)
-    timing = commands.add_parser('benchmark',help='Time equal-point P/B/G sweeps through full dense allocations')
+    timing = commands.add_parser('benchmark',help='Time equal-point MCR/ICR/ACR sweeps through full dense allocations')
     timing.add_argument('study',type=Path)
     timing.add_argument('--evaluation',type=Path,required=True)
     timing.add_argument('--output',type=Path,required=True)
@@ -49,6 +56,11 @@ def main(argv=None):
     training_suite.add_argument('--data',type=Path,required=True)
     training_suite.add_argument('--output',type=Path,required=True)
     args = parser.parse_args(argv)
+    if args.command == 'energy-costs':
+        from .datasets.energy import write_energy_costs
+        print(json.dumps(write_energy_costs(args.input, args.output, mapping=args.mapping, profiles=args.profiles,
+                                          carbon_intensity=args.carbon_intensity, scale=args.scale), indent=2))
+        return
     if args.command == 'train-suite':
         from .experiments.reproduction import train_suite
         print(json.dumps(train_suite(args.suite,args.data,args.output),indent=2))
@@ -85,8 +97,9 @@ def main(argv=None):
     from .datasets import load_run,save_run
     from .experiments.replay import EvaluationConfig,evaluate_run
     if args.command=='evaluate':
+        from ._compat import read_evaluation_config
         predictions,truth,metadata = load_run(args.predictions)
-        config = EvaluationConfig(**json.loads(args.config.read_text()))
+        config = EvaluationConfig(**read_evaluation_config(json.loads(args.config.read_text())))
         result = evaluate_run(predictions,truth,metadata,config,args.output)
     else:
         import numpy as np

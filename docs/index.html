@@ -74,9 +74,9 @@
           </div>
         </div>
         <div class="mode-tabs" role="tablist" aria-label="Routing scenario" aria-orientation="horizontal">
-          <button id="tab-P" role="tab" aria-selected="true" aria-controls="routing-panel" data-mode="P"><span class="mode-letter" aria-hidden="true">M</span><strong>MCR</strong></button>
-          <button id="tab-B" role="tab" aria-selected="false" aria-controls="routing-panel" data-mode="B" tabindex="-1"><span class="mode-letter" aria-hidden="true">I</span><strong>ICR</strong></button>
-          <button id="tab-G" role="tab" aria-selected="false" aria-controls="routing-panel" data-mode="G" tabindex="-1"><span class="mode-letter" aria-hidden="true">A</span><strong>ACR</strong></button>
+          <button id="tab-MCR" role="tab" aria-selected="true" aria-controls="routing-panel" data-mode="MCR"><span class="mode-letter" aria-hidden="true">M</span><strong>MCR</strong></button>
+          <button id="tab-ICR" role="tab" aria-selected="false" aria-controls="routing-panel" data-mode="ICR" tabindex="-1"><span class="mode-letter" aria-hidden="true">I</span><strong>ICR</strong></button>
+          <button id="tab-ACR" role="tab" aria-selected="false" aria-controls="routing-panel" data-mode="ACR" tabindex="-1"><span class="mode-letter" aria-hidden="true">A</span><strong>ACR</strong></button>
         </div>
         <div class="controls">
           <div class="parameter-control">
@@ -87,7 +87,7 @@
           <div class="scenario-objective" id="mode-formula" aria-label="Routing objective"></div>
         </div>
       </aside>
-      <section id="routing-panel" class="leaderboard-results" role="tabpanel" aria-labelledby="tab-P">
+      <section id="routing-panel" class="leaderboard-results" role="tabpanel" aria-labelledby="tab-MCR">
         <div class="results-heading"><div><h2 id="results-title">MCR leaderboard</h2><p id="table-context"></p></div></div>
         <div class="table-card"><div class="table-scroll" tabindex="0" role="region" aria-label="Routing metrics table; scroll horizontally for all columns"><table id="ranking-table"><caption class="sr-only" id="table-caption">Routing method rankings</caption><thead></thead><tbody></tbody></table></div><div class="table-footer"><span id="sort-note"></span><span>Mean ± SD across repeated runs</span></div></div>
         <p class="result-note" id="result-note" hidden></p>
@@ -131,8 +131,8 @@
           <div class="resource-window methods-window" tabindex="0" role="region" aria-label="Method sources; automatic scrolling pauses over links or during keyboard navigation">
           <ul class="resource-track methods-track" id="methods-track">
             <li class="resource-card"><h3>CarrotRouter</h3><a class="resource-link" href="https://arxiv.org/abs/2502.03261" target="_blank" rel="noopener noreferrer" aria-label="CarrotRouter paper on arXiv (opens in a new tab)">arXiv</a></li>
-            <li class="resource-card"><h3>MLPRouter</h3><a class="resource-link" href="https://github.com/LAMDA-Model-Reuse/ORBIT/blob/main/methods/mlp.py" target="_blank" rel="noopener noreferrer" aria-label="MLPRouter implementation on GitHub (opens in a new tab)">GitHub</a></li>
-            <li class="resource-card"><h3>kNN</h3><a class="resource-link" href="https://github.com/LAMDA-Model-Reuse/ORBIT/blob/main/methods/kNNRouter.py" target="_blank" rel="noopener noreferrer" aria-label="kNN implementation on GitHub (opens in a new tab)">GitHub</a></li>
+            <li class="resource-card"><h3>MLPRouter</h3><a class="resource-link" href="https://github.com/LAMDA-Model-Reuse/Cost-Aware-LLM-Routing/blob/main/orbit_routing/routers/implementations/mlp.py" target="_blank" rel="noopener noreferrer" aria-label="MLPRouter implementation on GitHub (opens in a new tab)">GitHub</a></li>
+            <li class="resource-card"><h3>kNN</h3><a class="resource-link" href="https://github.com/LAMDA-Model-Reuse/Cost-Aware-LLM-Routing/blob/main/orbit_routing/routers/implementations/kNNRouter.py" target="_blank" rel="noopener noreferrer" aria-label="kNN implementation on GitHub (opens in a new tab)">GitHub</a></li>
             <li class="resource-card"><h3>GraphRouter</h3><a class="resource-link" href="https://arxiv.org/abs/2410.03834" target="_blank" rel="noopener noreferrer" aria-label="GraphRouter paper on arXiv (opens in a new tab)">arXiv</a></li>
             <li class="resource-card"><h3>SAVERouter</h3><a class="resource-link" href="https://github.com/LAMDA-Model-Reuse/SaveRouter" target="_blank" rel="noopener noreferrer" aria-label="SAVERouter repository on GitHub (opens in a new tab)">GitHub</a></li>
             <li class="resource-card"><h3>UniRoute</h3><a class="resource-link" href="https://arxiv.org/abs/2502.08773" target="_blank" rel="noopener noreferrer" aria-label="UniRoute paper on arXiv (opens in a new tab)">arXiv</a></li>

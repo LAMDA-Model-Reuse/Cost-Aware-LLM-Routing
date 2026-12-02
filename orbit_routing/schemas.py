@@ -4,6 +4,7 @@ from typing import Any
 import numpy as np
 
 from ._validation import matrices
+from .modes import MODES
 
 
 def _ids(values, count, name):
@@ -70,8 +71,8 @@ class Decision:
     certificate: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self):
-        if self.mode not in {'P','B','G'}:
-            raise ValueError('Decision mode must be P, B or G.')
+        if self.mode not in MODES:
+            raise ValueError('Decision mode must be MCR, ICR or ACR.')
         if not np.isfinite(self.parameter) or self.parameter < 0:
             raise ValueError('Decision parameter must be finite and nonnegative.')
         if self.weights is None:

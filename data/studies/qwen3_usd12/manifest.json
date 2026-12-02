@@ -1,0 +1,470 @@
+{
+  "schema_version": 1,
+  "dataset": "LLMRouterBench",
+  "methods": [
+    "CarrotRouter",
+    "mlp",
+    "knn",
+    "GraphRouter",
+    "SaveRouter",
+    "UniRoute",
+    "EmbedLLM",
+    "MIRT"
+  ],
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "models": [
+    "claude-sonnet-4",
+    "deepseek-v3-0324",
+    "deepseek-v3.1-terminus",
+    "deepseek-r1-0528",
+    "gemini-2.5-flash",
+    "gemini-2.5-pro",
+    "gpt-5",
+    "qwen3-235b-a22b-2507",
+    "qwen3-235b-a22b-thinking-2507",
+    "glm-4.6",
+    "kimi-k2-0905",
+    "intern-s1"
+  ],
+  "splits": {
+    "train": {
+      "rows": 3982,
+      "prompt_sha256": "48b7f6b0d21c48e0edccab8304f35f000a9f881e26c40416866b5b02ebd24812"
+    },
+    "validation": {
+      "rows": 996,
+      "prompt_sha256": "0fbdf6216600cf53998654b823b7af28289fd79cd72b16e951f13d061a9704f8"
+    },
+    "test": {
+      "rows": 7468,
+      "prompt_sha256": "c9b2779b1e7e004730f6f368fcf83788c79b9d101ea8672949015cc6b56c65f9"
+    }
+  },
+  "split_seed": 42,
+  "validation_seed": 2026,
+  "cost_unit": "USD",
+  "physical_cost_scale": 1.37602,
+  "cost_provenance": {
+    "target": "usd",
+    "label": "Benchmark USD costs after documented zero-cost repair",
+    "normalization": "global maximum over retained dataset; float32 normalized labels",
+    "cost_rule_implementation": "https://github.com/LAMDA-Model-Reuse/Cost-Aware-LLM-Routing/blob/f0c847cb1659670c4bdd96c7b578ec7f4184c872/utils/data.py",
+    "upstream_dataset": "https://huggingface.co/datasets/NPULH/LLMRouterBench"
+  },
+  "lambdas": [
+    1.0589313846877993e-07,
+    1.3520415819072886e-07,
+    1.7262841253357593e-07,
+    2.2041162943985503e-07,
+    2.8142115008375576e-07,
+    3.593179902337002e-07,
+    4.5877652787347375e-07,
+    5.857649999398785e-07,
+    7.479036400249214e-07,
+    9.549219479141612e-07,
+    1.219242530465276e-06,
+    1.5567265485335738e-06,
+    1.987625502191479e-06,
+    2.5377964682900863e-06,
+    3.2402537134710315e-06,
+    4.137149790714672e-06,
+    5.282304999652464e-06,
+    6.744436996692198e-06,
+    8.611284355095588e-06,
+    1.0994871518657955e-05,
+    1.4038231084572518e-05,
+    1.7923986801431297e-05,
+    2.2885312324780396e-05,
+    2.9219923335411363e-05,
+    3.730794264943496e-05,
+    4.7634710356913345e-05,
+    6.081990776356531e-05,
+    7.765474278425511e-05,
+    9.914942818281121e-05,
+    0.00012659380169850547,
+    0.00016163472570847174,
+    0.0002063749109697632,
+    0.00026349909458562215,
+    0.00033643514379330425,
+    0.00042955975297456474,
+    0.0005484610772081927,
+    0.0007002740622913598,
+    0.0008941085934743486,
+    0.0011415961549523486,
+    0.0014575878036669112,
+    0.0018610453409307526,
+    0.0023761791586666844,
+    0.003033901039325613,
+    0.003873679088064172,
+    0.00494590610662803,
+    0.006314923528630515,
+    0.008062882374376305,
+    0.010294672910651458,
+    0.013144218830985854,
+    0.016782513653064674,
+    0.021427881575688694,
+    0.027359078521464002,
+    0.034932019523240106,
+    0.04460113621936166,
+    0.05694664606306568,
+    0.07270936959727721,
+    0.0928351850849784,
+    0.11853178809688007,
+    0.15134116204521972,
+    0.19323210842375135,
+    0.2467183892425234,
+    0.3150095710643475,
+    0.4022036223842254,
+    0.5135328215978174,
+    0.6556777318287993,
+    0.8371680833924442,
+    1.0688946197641709,
+    1.3647626215405997,
+    1.742526324592511,
+    2.2248543035786463,
+    2.8406897515938434,
+    3.626987282641649,
+    4.630930477734597,
+    5.912763243545685,
+    7.549404885760093,
+    9.639065827868539,
+    12.307140952161085,
+    15.71373420632125,
+    20.063266006842404,
+    25.616739953472454,
+    32.70740494693323,
+    41.76075255109328,
+    53.32004958703309,
+    68.07893810067908,
+    86.92305893960042,
+    110.98319665685139,
+    141.70313482331667,
+    180.9262935617159,
+    231.00634818555739,
+    294.9484668673886,
+    376.5896426255078,
+    480.82894086230885,
+    613.9214789841619,
+    783.8537790220713,
+    1000.82301714522,
+    1277.8489285301428,
+    1631.555086336215,
+    2083.166437218459,
+    2659.782952776875,
+    3396.0058253091725,
+    4336.013791461184,
+    5536.214178322227,
+    7068.627754047684,
+    9025.210498708642,
+    11523.371633109045,
+    14713.01902750551,
+    18785.55476608656,
+    23985.36066662521,
+    30624.462970168453,
+    39101.256188997766,
+    49924.409680161654,
+    63743.39151318464,
+    81387.4412864164,
+    103915.33054496741,
+    132678.89678787746,
+    169404.16356786262,
+    216294.91448069768,
+    276164.93623824575,
+    352606.86637309165,
+    450207.7776672948,
+    574824.4359418179,
+    733934.7486795627,
+    937086.4939601355,
+    1196470.2567120125,
+    1527650.9526317024,
+    1950501.8365352293,
+    2490397.0424482785,
+    3179734.216529736,
+    4059878.6118980516,
+    5183645.305215438,
+    6618468.4861107115,
+    8450447.999898383,
+    10789515.965641532,
+    13776033.50428675,
+    17589213.42862555,
+    22457874.317848373,
+    28674171.29952279,
+    36611127.48595819,
+    46745018.0788796,
+    59683950.35178472,
+    76204354.51716629,
+    97297575.19651742,
+    124229359.32078983,
+    158615810.16878682,
+    202520365.3391944,
+    258577618.04120457,
+    330151411.88333124,
+    421536695.99968153,
+    538217253.2920214,
+    687194767.36
+  ],
+  "runs": [
+    {
+      "method": "CarrotRouter",
+      "seed": 42,
+      "path": "predictions/CarrotRouter_seed42.npz",
+      "sha256": "98ce19ca21f58274bc3d515f06f583cc1609072530d1ea5938b351c49e40189a"
+    },
+    {
+      "method": "mlp",
+      "seed": 42,
+      "path": "predictions/mlp_seed42.npz",
+      "sha256": "a4a4ddb2711b31661bc6449fe8e8fe5dc153a22255fbef5e696a2519dcb1a431"
+    },
+    {
+      "method": "knn",
+      "seed": 42,
+      "path": "predictions/knn_seed42.npz",
+      "sha256": "2290801875e5d605a29fd9ee09c68026fbeb721ef5a964571be66cc337a37bd2"
+    },
+    {
+      "method": "GraphRouter",
+      "seed": 42,
+      "path": "predictions/GraphRouter_seed42.npz",
+      "sha256": "cf2b85a15f1cb6f7b07acb53ded69a3bdc1aa4de0d8a51c3d7a2c8d41b0887d4"
+    },
+    {
+      "method": "SaveRouter",
+      "seed": 42,
+      "path": "predictions/SaveRouter_seed42.npz",
+      "sha256": "dd81437c9ace95fda42af0bf9b2b860f534564631ebc0a3326c236620fdda953"
+    },
+    {
+      "method": "UniRoute",
+      "seed": 42,
+      "path": "predictions/UniRoute_seed42.npz",
+      "sha256": "59d5d09fdc07f85dc2567fdffcf82c329c4a8d5220c0f4458618a27dbee6e6ca"
+    },
+    {
+      "method": "EmbedLLM",
+      "seed": 42,
+      "path": "predictions/EmbedLLM_seed42.npz",
+      "sha256": "95ceca2bfbef26ac8c7e72760e1b98caf4ab1d7d96da1796410dd9d4fd48a397"
+    },
+    {
+      "method": "MIRT",
+      "seed": 42,
+      "path": "predictions/MIRT_seed42.npz",
+      "sha256": "26ba5cb9874d521778cd4ace433931a136e236b8dcff52bcd25d2c6a74ff1f83"
+    },
+    {
+      "method": "CarrotRouter",
+      "seed": 43,
+      "path": "predictions/CarrotRouter_seed43.npz",
+      "sha256": "e54705c9f55ff23959fe355af2ba151eb2f7f7ae9372dfd3bd5aee1d9195c634"
+    },
+    {
+      "method": "mlp",
+      "seed": 43,
+      "path": "predictions/mlp_seed43.npz",
+      "sha256": "07a21578627c24ba56a1ce4979a334e76042025a435e094d54a90975dbdd4415"
+    },
+    {
+      "method": "knn",
+      "seed": 43,
+      "path": "predictions/knn_seed43.npz",
+      "sha256": "00b6ce477c1dad64dfb7c2540a7611eceae43b1ed27cc32c7348d88469b2d94e"
+    },
+    {
+      "method": "GraphRouter",
+      "seed": 43,
+      "path": "predictions/GraphRouter_seed43.npz",
+      "sha256": "a44680eb4d9cba7d8a278f1335dbd7a4d1f71d9ebdf5c05c3fd01fe417623ebb"
+    },
+    {
+      "method": "SaveRouter",
+      "seed": 43,
+      "path": "predictions/SaveRouter_seed43.npz",
+      "sha256": "6a94835eb2b93d49c598d168d0d83b23d615997a188573a9f8d1b3e43ad4f0ff"
+    },
+    {
+      "method": "UniRoute",
+      "seed": 43,
+      "path": "predictions/UniRoute_seed43.npz",
+      "sha256": "fd5aabc24931ce8caf76ecb741b965dc1e43137ae0de03419a025307c540d145"
+    },
+    {
+      "method": "EmbedLLM",
+      "seed": 43,
+      "path": "predictions/EmbedLLM_seed43.npz",
+      "sha256": "7aa7f8a3b22fdf26040438f6ee14f6d8ba7a3c1eb4fa3602829bd1ed537e509b"
+    },
+    {
+      "method": "MIRT",
+      "seed": 43,
+      "path": "predictions/MIRT_seed43.npz",
+      "sha256": "d43975949861fb80bd4a712877326c80ac63c2abb80ae17b7c68953b278715e1"
+    },
+    {
+      "method": "CarrotRouter",
+      "seed": 44,
+      "path": "predictions/CarrotRouter_seed44.npz",
+      "sha256": "76a1233e09696d57036f6b3241cbbf7618607fe9d12ac993432cbe23633ecf43"
+    },
+    {
+      "method": "mlp",
+      "seed": 44,
+      "path": "predictions/mlp_seed44.npz",
+      "sha256": "4cf6ab401ab4abc9eb2aa96bd2d72cd1f2dd2b8cfe7dac8a687b3ad2c4d72461"
+    },
+    {
+      "method": "knn",
+      "seed": 44,
+      "path": "predictions/knn_seed44.npz",
+      "sha256": "51adbe5d5287c34469d3e1f24d85489a47fc5c2f70b170b474d3c750871abacf"
+    },
+    {
+      "method": "GraphRouter",
+      "seed": 44,
+      "path": "predictions/GraphRouter_seed44.npz",
+      "sha256": "6628f5ba76a4cef8d6336ed5d86284807cb4effd42fc688351e5157241ad64d9"
+    },
+    {
+      "method": "SaveRouter",
+      "seed": 44,
+      "path": "predictions/SaveRouter_seed44.npz",
+      "sha256": "4001d3636bb7c188aa8033853de324ee4f24ce8c4eac5f68ba44c95c4a0b7a70"
+    },
+    {
+      "method": "UniRoute",
+      "seed": 44,
+      "path": "predictions/UniRoute_seed44.npz",
+      "sha256": "9311769aaa16c98d81e10cc0bfa4769ebf9639752b03fa2a5922e89e141873d9"
+    },
+    {
+      "method": "EmbedLLM",
+      "seed": 44,
+      "path": "predictions/EmbedLLM_seed44.npz",
+      "sha256": "a932cdc446e2dd4e22e1d661339cd04d36749b49a5c14e8077ddd3d36a4429ad"
+    },
+    {
+      "method": "MIRT",
+      "seed": 44,
+      "path": "predictions/MIRT_seed44.npz",
+      "sha256": "65e61a36500a41b6268916bb1e10b6837745cdda685f274a11ee1552abd4ffaf"
+    },
+    {
+      "method": "CarrotRouter",
+      "seed": 45,
+      "path": "predictions/CarrotRouter_seed45.npz",
+      "sha256": "1f6fc889eb98b2a8bd2aee3d87a1297b47f256425f9ca9992239e68fa859ad67"
+    },
+    {
+      "method": "mlp",
+      "seed": 45,
+      "path": "predictions/mlp_seed45.npz",
+      "sha256": "0f761e1e3d0540ba7d1ae26df5a833be8408f18108a483a0b23331cf716719e5"
+    },
+    {
+      "method": "knn",
+      "seed": 45,
+      "path": "predictions/knn_seed45.npz",
+      "sha256": "2f78f407622de8019d445e454b4dfeb54bf745f6e46a00ae349d6644c288b0ee"
+    },
+    {
+      "method": "GraphRouter",
+      "seed": 45,
+      "path": "predictions/GraphRouter_seed45.npz",
+      "sha256": "9bb68948fe560cdae134aff033378ce9b4e0595246db638420e0fa662a1547f0"
+    },
+    {
+      "method": "SaveRouter",
+      "seed": 45,
+      "path": "predictions/SaveRouter_seed45.npz",
+      "sha256": "b9934c705b470b47d36fa228a853ce5563c829248ceb3722e6e07da16226ba22"
+    },
+    {
+      "method": "UniRoute",
+      "seed": 45,
+      "path": "predictions/UniRoute_seed45.npz",
+      "sha256": "70ffb51a2bc36ca3bc57ba7771cf39a691ba1717d725991f2f08c96cdef845c2"
+    },
+    {
+      "method": "EmbedLLM",
+      "seed": 45,
+      "path": "predictions/EmbedLLM_seed45.npz",
+      "sha256": "c25c2f5899d469de8a5f683469ddfd2700407c509696f203de5c365cd0908ed2"
+    },
+    {
+      "method": "MIRT",
+      "seed": 45,
+      "path": "predictions/MIRT_seed45.npz",
+      "sha256": "123af854ba49ff064a48424811bce137dc269e78ec49880e99ffa7ad6371ae4f"
+    },
+    {
+      "method": "CarrotRouter",
+      "seed": 46,
+      "path": "predictions/CarrotRouter_seed46.npz",
+      "sha256": "d120d85e741b1c10fafba7b472eff2db3f34d1622423164155c0e31164470e6a"
+    },
+    {
+      "method": "mlp",
+      "seed": 46,
+      "path": "predictions/mlp_seed46.npz",
+      "sha256": "23212c7a17116acb7afa22e55afd672e048ce409d25ce0ac4d65a4907aefb749"
+    },
+    {
+      "method": "knn",
+      "seed": 46,
+      "path": "predictions/knn_seed46.npz",
+      "sha256": "0a443bcd88f51ee8a2a777d8b4526bb22115454f0d30f848f080cb19cd21e248"
+    },
+    {
+      "method": "GraphRouter",
+      "seed": 46,
+      "path": "predictions/GraphRouter_seed46.npz",
+      "sha256": "16856330b19f3d9d6e2bea318ad5fd2477bbf129391c55e04a34863a9d50431f"
+    },
+    {
+      "method": "SaveRouter",
+      "seed": 46,
+      "path": "predictions/SaveRouter_seed46.npz",
+      "sha256": "2493db17f409f37012110b5b4bd0428f70ba1fbf533b0ab8867291f02429ec85"
+    },
+    {
+      "method": "UniRoute",
+      "seed": 46,
+      "path": "predictions/UniRoute_seed46.npz",
+      "sha256": "514f5c3f7c2c3ca5edc7ff3b43fb7dbb67711833a0aa47cbe5b1596781d48628"
+    },
+    {
+      "method": "EmbedLLM",
+      "seed": 46,
+      "path": "predictions/EmbedLLM_seed46.npz",
+      "sha256": "fcddd40c0b17b3401950001bce6210924c499b246405c8a479acab63d0b28eac"
+    },
+    {
+      "method": "MIRT",
+      "seed": 46,
+      "path": "predictions/MIRT_seed46.npz",
+      "sha256": "403b6f9f852d2cfdb3ca77812ad635e209a76f5cca9a656d1d592c7433f3cfc9"
+    }
+  ],
+  "replay_integer_tolerance": "1/N",
+  "protocol_version": "orbit-study-v2",
+  "primary_pir": "uniform_alpha_minmax_raw_cost",
+  "legacy_frontier_duplicate_cost": "mean",
+  "mathematical_frontier_duplicate_cost": "max",
+  "data_files": {
+    "ground_truth.parquet": "e4ccdbde00116ef8b2f7a08fc14e46b47d8198e63fa4ca36e593fe142d86c337",
+    "queries.parquet": "ddd51840475039d33171e445b53a4e95d796b616463244ad02056c610f7a80b0"
+  },
+  "encoder": {
+    "model": "Qwen/Qwen3-Embedding-0.6B",
+    "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+    "dimension": 1024,
+    "max_tokens": 32768,
+    "overflow_policy": "chunk"
+  }
+}

@@ -1,4 +1,6 @@
-"""Prediction-only P/B/G decision rules with one common allocation contract."""
-from .policies import PreferenceDecision, BudgetDecision, GlobalDecision
+"""MCR, ICR and ACR decisions with one common allocation contract."""
+from .mcr import MCRDecision
+from .icr import ICRDecision
+from .acr import ACRDecision
 
-__all__ = ['PreferenceDecision','BudgetDecision','GlobalDecision']
+__all__ = ['MCRDecision', 'ICRDecision', 'ACRDecision']

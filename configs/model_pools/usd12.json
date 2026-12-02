@@ -20,8 +20,8 @@
     "target": "usd",
     "label": "Benchmark USD costs after documented zero-cost repair",
     "normalization": "global maximum over retained dataset; float32 normalized labels",
-    "cost_rule_implementation": "utils/data.py:LLMRouterBenchLoader",
+    "cost_rule_implementation": "https://github.com/LAMDA-Model-Reuse/Cost-Aware-LLM-Routing/blob/f0c847cb1659670c4bdd96c7b578ec7f4184c872/utils/data.py",
     "upstream_dataset": "https://huggingface.co/datasets/NPULH/LLMRouterBench"
   },
-  "source_manifest_sha256": "2b2642ac1adff060f0a222afa03845ee4fbb9d5de7476fdc1699bc83999b7333"
+  "source_manifest_sha256": "9e326bb80044e9f5b1946f178a5222bc6353246315dfe952bde5703518af7362"
 }

@@ -28,19 +28,19 @@
     GBV_carbon: ["GBV", "asc", "Global Budget Violation in estimated carbon emissions (gCO₂e)", "carbon"],
   };
   const configs = {
-    P: {name: "MCR", label: "Cost preference λ", symbol: "λ", parameter: "lambda", point: ["utility", "PIR", "mean_quality", "mean_cost"], rank: "utility", target: 1},
-    B: {name: "ICR", label: "Per-query budget b", symbol: "b", parameter: "per_query_budget", point: ["BVR", "BVM", "FQR", "FSE", "mean_quality", "mean_cost"], rank: "FQR", target: .01},
-    G: {name: "ACR", label: "Average global budget β", symbol: "β", parameter: "average_global_budget", point: ["GOG", "GBV", "BU", "mean_quality", "mean_cost"], rank: "GOG", target: .01},
+    MCR: {name: "MCR", label: "Cost preference λ", symbol: "λ", parameter: "lambda", point: ["utility", "PIR", "mean_quality", "mean_cost"], rank: "utility", target: 1},
+    ICR: {name: "ICR", label: "Individual cost budget b", symbol: "b", parameter: "per_query_budget", point: ["BVR", "BVM", "FQR", "FSE", "mean_quality", "mean_cost"], rank: "FQR", target: .01},
+    ACR: {name: "ACR", label: "Aggregate mean cost budget β", symbol: "β", parameter: "average_global_budget", point: ["GOG", "GBV", "BU", "mean_quality", "mean_cost"], rank: "GOG", target: .01},
   };
   const nearest = (grid, target) => grid.reduce((best, value, index) => Math.abs(value - target) < Math.abs(grid[best] - target) ? index : best, 0);
   const defaults = Object.fromEntries(Object.keys(data.targets).map(target => [target, Object.fromEntries(Object.keys(configs).map(mode => [mode, nearest(data.datasets[data.targets[target].dataset].modes[mode].grid, configs[mode].target)]))]));
-  const state = {target: "cost", mode: "P", indices: Object.fromEntries(Object.entries(defaults).map(([target, values]) => [target, {...values}])), sort: "utility", direction: "desc"};
+  const state = {target: "cost", mode: "MCR", indices: Object.fromEntries(Object.entries(defaults).map(([target, values]) => [target, {...values}])), sort: "utility", direction: "desc"};
   const target = () => data.targets[state.target];
   const dataset = () => data.datasets[target().dataset];
   const modeData = () => dataset().modes[state.mode];
   const pointIndex = () => state.indices[state.target][state.mode];
-  const physicalParameter = (value, scale = target().scale) => state.mode === "P" ? value / scale : value * scale;
-  const parameterUnit = (unit = target().unit) => state.mode === "P" ? unit + "⁻¹" : unit;
+  const physicalParameter = (value, scale = target().scale) => state.mode === "MCR" ? value / scale : value * scale;
+  const parameterUnit = (unit = target().unit) => state.mode === "MCR" ? unit + "⁻¹" : unit;
   const carbonKeys = {mean_cost: "mean_carbon", BVM: "BVM_carbon", GBV: "GBV_carbon"};
   const metricUnit = key => definitions[key][3] === "carbon" ? target().carbonUnit : Object.prototype.hasOwnProperty.call(carbonKeys, key) ? target().unit : "";
   function definition(key) {
@@ -76,7 +76,7 @@
       metrics[key] = scaled(metrics[key], target().scale);
     });
     // PIR is an integrated report metric, never a value interpolated at lambda.
-    if (state.mode === "P") metrics.PIR = mode.summary.all[method].PIR;
+    if (state.mode === "MCR") metrics.PIR = mode.summary.all[method].PIR;
     return metrics;
   }
   const columns = () => configs[state.mode].point.flatMap(key => state.target === "energy" && carbonKeys[key] ? [key, carbonKeys[key]] : [key]);
@@ -106,7 +106,7 @@
   }
   function renderControls() {
     const config = configs[state.mode], grid = modeData().grid, index = pointIndex();
-    const label = (state.mode === "P" ? (state.target === "energy" ? "Energy preference λ" : "Cost preference λ") : config.label) + " (" + parameterUnit() + ")";
+    const label = (state.mode === "MCR" ? (state.target === "energy" ? "Energy preference λ" : "Cost preference λ") : config.label) + " (" + parameterUnit() + ")";
     $$("[data-target]").forEach(button => button.setAttribute("aria-pressed", button.dataset.target === state.target));
     $$("[data-mode]").forEach(button => { const active = button.dataset.mode === state.mode; button.setAttribute("aria-selected", active); button.tabIndex = active ? 0 : -1; });
     $("#routing-panel").setAttribute("aria-labelledby", "tab-" + state.mode);
@@ -175,7 +175,11 @@
   function restoreLegacySelection() {
     const params = new URLSearchParams(location.search);
     if (data.targets[params.get("target")]) state.target = params.get("target");
-    if (configs[params.get("mode")]) state.mode = params.get("mode");
+    // Historical P/B/G links are accepted only at this URL input boundary.
+    const legacyModes = {P: "MCR", B: "ICR", G: "ACR"};
+    const requestedMode = (params.get("mode") || "").toUpperCase();
+    const mode = legacyModes[requestedMode] || requestedMode;
+    if (configs[mode]) state.mode = mode;
     // Legacy view and seed parameters are deliberately ignored: the page always uses all runs.
     const index = Number(params.get("point"));
     if (params.has("point") && Number.isInteger(index) && index >= 0 && index < modeData().grid.length) state.indices[state.target][state.mode] = index;

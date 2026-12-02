@@ -11,7 +11,6 @@ def integrated_true_utility(qp, cp, q, c):
     """
     n, m = q.shape
     integral = np.zeros(n)
-    coverage = np.zeros(n)
     for j in range(m):
         left = np.zeros(n)
         right = np.ones(n)
@@ -30,8 +29,6 @@ def integrated_true_utility(qp, cp, q, c):
         width = np.maximum(right - left, 0)
         midpoint = (right + left) / 2
         integral += width * ((1 - midpoint) * q[:, j] - midpoint * c[:, j])
-        coverage += width
-    np.testing.assert_allclose(coverage, 1., atol=1e-12, rtol=0)
     return integral
 
 

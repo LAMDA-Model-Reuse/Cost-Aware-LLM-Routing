@@ -1,7 +1,7 @@
 """Scenario metrics with explicit denominators and undefined-value semantics."""
 import numpy as np
 
-from ..decision.fractional import GlobalAllocator
+from ..decision.fractional import ACRAllocator
 
 
 def prediction_metrics(predictions, truth):
@@ -14,25 +14,25 @@ def prediction_metrics(predictions, truth):
     return result
 
 
-def score_decision(decision, truth, *, predictions=None, global_oracle=None):
+def score_decision(decision, truth, *, predictions=None, acr_oracle=None):
     truth.check_alignment(decision)
     if predictions is not None:
         truth.check_alignment(predictions)
     result = dict(mode=decision.mode,parameter=decision.parameter,status=decision.status,
                   assigned=decision.weights is not None,mean_quality=None,mean_cost=None)
-    keys = {'P':['regret','OA'], 'B':['BVR','BVM','FQR','FSE'], 'G':['GOG','GBV','BU']}
+    keys = {'MCR':['regret','OA'], 'ICR':['BVR','BVM','FQR','FSE'], 'ACR':['GOG','GBV','BU']}
     result.update(dict.fromkeys(keys[decision.mode]))
     if decision.weights is None:
         return result
     q,c,w,z = truth.quality,truth.cost,decision.weights,decision.parameter
     row_q,row_c = (w*q).sum(axis=1),(w*c).sum(axis=1)
     result.update(mean_quality=float(row_q.mean()),mean_cost=float(row_c.mean()))
-    if decision.mode=='P':
+    if decision.mode=='MCR':
         utility = q-z*c
         best = utility.max(axis=1)
         result['regret'] = float((best-(w*utility).sum(axis=1)).mean())
         result['OA'] = float((w*(utility==best[:,None])).sum(axis=1).mean())
-    elif decision.mode=='B':
+    elif decision.mode=='ICR':
         if not decision.integer:
             raise ValueError('The request-budget protocol requires integer model choices.')
         eligible = (c<=z).any(axis=1)
@@ -48,7 +48,7 @@ def score_decision(decision, truth, *, predictions=None, global_oracle=None):
             oracle_q = np.where(c<=z,q,-np.inf).max(axis=1)
             result['FQR'] = float((oracle_q[covered]-row_q[covered]).mean())
     else:
-        oracle = global_oracle if global_oracle is not None else GlobalAllocator(q,c)
+        oracle = acr_oracle if acr_oracle is not None else ACRAllocator(q,c)
         # Oracle input must be the same truth; a cached unrelated oracle is invalid.
         if not np.array_equal(oracle.q,q) or not np.array_equal(oracle.c,c):
             raise ValueError('Global oracle and scoring outcomes must align.')
@@ -62,7 +62,7 @@ def score_decision(decision, truth, *, predictions=None, global_oracle=None):
 
 
 def integrated_preference_regret(regrets, *, weights=None):
-    """E_lambda[R_P(lambda)] on an explicitly supplied discrete preference measure."""
+    """E_lambda[R_MCR(lambda)] on an explicitly supplied discrete preference measure."""
     regrets = np.asarray(regrets,dtype=float)
     if regrets.ndim!=1 or not len(regrets) or not np.isfinite(regrets).all() or np.any(regrets < -1e-12):
         raise ValueError('Preference regrets must be a nonempty finite nonnegative vector.')

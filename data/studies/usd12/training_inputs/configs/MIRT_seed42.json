@@ -1,0 +1,34 @@
+{
+  "_comment": "LLMRouterBench Performance-Cost subset adapted to the ORBIT protocol.",
+  "modality": "text",
+  "voting": "weighted",
+  "seed": 42,
+  "description_path": "model_descriptions.json",
+  "device": "cpu",
+  "dataset": {
+    "name": "LLMRouterBench"
+  },
+  "embeddings": {
+    "text_model": "all-MiniLM-L6-v2",
+    "image_model": null,
+    "batch_size": 32,
+    "normalize": true,
+    "training": false,
+    "out_dim": 384,
+    "device": "cpu"
+  },
+  "method": "MIRT",
+  "model": {
+    "name": "mirt",
+    "latent_dim": 25
+  },
+  "training": {
+    "lr": 0.001,
+    "epochs": 10,
+    "batch_size": 512,
+    "optimizer": "adam",
+    "loss": "bce",
+    "device": "cpu"
+  },
+  "split_seed": 42
+}

@@ -1,25 +1,19 @@
 {
   "schema_version": 1,
-  "checked_date": "2026-11-29",
-  "scope": "Evaluation package, eight study predictors, benchmark labels, encoder and energy coefficients; no external publication performed",
+  "scope": "Reproduction code, predictor dependencies, benchmark inputs, encoders and energy coefficients",
   "components": [
     {
-      "name": "ORBIT implementation and local adaptations",
+      "name": "ORBIT",
       "license": "MIT",
-      "evidence": "LICENSE",
       "source": "https://github.com/LAMDA-Model-Reuse/ORBIT",
-      "notes": "The eight existing predictor implementations were moved within this repository. Legacy import paths remain available for historical checkpoints."
+      "notes": "Predictor implementations retain the original project attribution."
     },
     {
       "name": "SAVERouter dependency",
       "license": "MIT",
       "source": "https://github.com/LAMDA-Model-Reuse/SaveRouter",
       "configured_revision": "95532ccce659377d2aa1a651c9908ec631c385b5",
-      "installed_local_wheel_sha256": "deda23987246002beec2675ae3797974ab3a8b8975efc34350aa8fa6c21f0df6",
-      "evidence": "Installed saverouter-0.1.0.dist-info/METADATA and licenses/LICENSE, licenses/NOTICE",
-      "notes": "The original local wheel identity is retained separately. The isolated CPU training environment resolves the configured Git commit and installs a freshly built wheel; these are explicit dependency provenance records. Upstream NOTICE attributes adapted ORBIT components.",
-      "clean_install_revision": "95532ccce659377d2aa1a651c9908ec631c385b5",
-      "clean_install_wheel_sha256": "43159fb4313bf765c505307f46b29e0cc43c5d47c1f270e1d9d2f5ecd76ef08d"
+      "notes": "Use the configured source revision; retain upstream LICENSE and NOTICE."
     },
     {
       "name": "LLMRouterBench",
@@ -28,16 +22,14 @@
       "license_source": "https://huggingface.co/datasets/NPULH/LLMRouterBench/blob/main/LICENSE",
       "license_revision_short": "b95870f",
       "archive_sha256_publisher": "b79f8cde1a6f029c2efa663a3a3b6f7748defb22341fe59f328cebef6648c8f1",
-      "notes": "The publisher explicitly preserves the original terms of incorporated datasets/code. A benchmark-wide MIT label does not relicense all task prompts or model outputs. Portable local archives preserve source identifiers and cost-repair/usage metadata.",
-      "local_archive_sha256": "b79f8cde1a6f029c2efa663a3a3b6f7748defb22341fe59f328cebef6648c8f1",
-      "publisher_hash_matches_local_archive": true
+      "notes": "The benchmark license preserves third-party terms for incorporated task prompts and model outputs."
     },
     {
       "name": "all-MiniLM-L6-v2 encoder",
       "license": "Apache-2.0",
       "source": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2",
       "license_source": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/raw/main/README.md",
-      "notes": "Weights are not part of the evaluation wheel. Saved-prediction replay does not download or instantiate the encoder. Original feature-cache identity hashes local encoder/tokenizer files."
+      "notes": "Encoder weights are separate assets. Saved-prediction evaluation does not instantiate the encoder."
     },
     {
       "name": "Qwen3-Embedding-0.6B encoder",
@@ -45,7 +37,7 @@
       "source": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B",
       "license_source": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/raw/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3/README.md",
       "configured_revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
-      "notes": "Encoder weights are excluded. Portable training inputs retain the original 1024-dimensional features and encoder file hashes, pooling, normalization, token-length audit and measured encoding time."
+      "notes": "Encoder weights are separate assets. Saved-prediction evaluation does not instantiate the encoder."
     },
     {
       "name": "ML.ENERGY v2 measurements",
@@ -57,14 +49,10 @@
     },
     {
       "name": "ML.ENERGY v3 leaderboard coefficients",
-      "license": "Not established for this specific data snapshot by the inspected repository",
+      "license": "License for this specific data snapshot is not established in this repository.",
       "source": "https://github.com/ml-energy/leaderboard",
       "data_revision": "2bdd0070186956688e1f842dc28077980fe64013",
-      "inspected_sources": [
-        "https://github.com/ml-energy/leaderboard",
-        "https://github.com/ml-energy/leaderboard/blob/master/package.json"
-      ],
-      "notes": "The inspected root lists no LICENSE and package.json contains no license declaration. The related benchmark and data-toolkit repositories declare Apache-2.0, which is not assumed automatically to license this different data snapshot. Record this limitation when preparing a public data deposit; local reproducibility work can continue."
+      "notes": "Do not substitute the license of a related repository for the terms of this coefficient snapshot."
     }
   ],
   "predictor_references": {
@@ -78,11 +66,9 @@
     "knn": "Local distance-weighted nearest-neighbor baseline"
   },
   "redistribution_notes": [
+    "The repository includes frozen benchmark prompts/outcomes, encoder features, configurations and reference predictions under data/studies; these data retain their upstream terms.",
     "No benchmark raw responses, encoder weights or fitted third-party checkpoint objects are included in the evaluation wheel.",
     "Energy estimates retain same-model versus proxy matching; a proxy coefficient is not a direct measurement of the target model.",
-    "Dependency licenses remain with their installed distributions; a code MIT license does not replace them.",
-    "Public hosting and DOI registration are outside the current local preparation step."
-  ],
-  "local_reproduction_rechecked_date": "2026-11-30",
-  "current_paper_scope": "Four studies, 160 runs; MiniLM/Qwen USD12 and energy16; carbon is a unit view."
+    "Dependency licenses remain with their installed distributions; a code MIT license does not replace them."
+  ]
 }

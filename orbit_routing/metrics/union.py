@@ -1,4 +1,4 @@
-"""Explicit union-domain AUC convention for the November 2026 report.
+"""Union-domain AUC with explicit boundary and aggregation rules.
 
 Outside observations: zero on the left, endpoint on the right. The jump at
 the first observation has zero area: do not interpolate a fictitious ramp.
@@ -48,8 +48,8 @@ def seed_union_statistics(curves, *, duplicate='mean'):
 
 
 def summarize_five_seeds(frame, columns, groups=('mode', 'method')):
-    assert not frame.duplicated([*groups, 'seed']).any()
-    assert frame.groupby(list(groups)).size().eq(5).all()
+    if frame.duplicated([*groups, 'seed']).any() or not frame.groupby(list(groups)).size().eq(5).all():
+        raise ValueError('Expected five distinct seeds per method and mode.')
     result = frame.groupby(list(groups))[columns].agg(['mean', 'std', 'count'])
     result.columns = ['_'.join(col) for col in result.columns]
     for col in columns:

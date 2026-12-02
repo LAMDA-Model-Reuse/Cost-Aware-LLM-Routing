@@ -12,9 +12,11 @@ import numpy as np
 import pandas as pd
 
 from .dense import BatchFrontier
-from .fractional import GlobalAllocator, preference_choices
+from .fractional import ACRAllocator, mcr_choices
 from .intervals import selection_intervals
 from .._validation import one_hot
+from ..modes import MODES, MODE_SCHEMA_VERSION
+from .._compat import read_mode
 
 
 def _grid(values):
@@ -24,7 +26,7 @@ def _grid(values):
     return values
 
 
-def _budget_choices(payload, grid, requests):
+def _icr_choices(payload, grid, requests):
     """Decode already recorded request/model threshold events in bounded memory."""
     row, model, start = (payload[key] for key in ('event_row', 'event_model', 'event_start'))
     first = np.searchsorted(grid, start)
@@ -42,7 +44,7 @@ def _schedule(q, c):
     return dict(event_row=row, event_model=model, event_start=start, event_stop=stop)
 
 
-def budget_prediction_means(q, c, grid, payload=None):
+def icr_prediction_means(q, c, grid, payload=None):
     """Compute only predicted witness statistics; cost event order is frozen."""
     grid = _grid(grid)
     payload = _schedule(q, c) if payload is None else payload
@@ -76,7 +78,7 @@ class AllocationSweep:
 
     def __post_init__(self):
         self.parameters = _grid(self.parameters)
-        if self.mode not in {'P', 'B', 'G'} or not self.query_ids or not self.model_ids:
+        if self.mode not in MODES or not self.query_ids or not self.model_ids:
             raise ValueError('Invalid allocation sweep identity.')
 
     @property
@@ -90,12 +92,12 @@ class AllocationSweep:
         n = len(self.query_ids)
         if start == stop:
             return np.empty((0, n), dtype=np.int32)
-        if self.mode == 'P':
+        if self.mode == 'MCR':
             if 'choices' in self.payload:
                 return self.payload['choices'][start:stop].copy()
-            return _budget_choices(self.payload, self.parameters[start:stop], n)
-        if self.mode == 'B':
-            return _budget_choices(self.payload, self.parameters[start:stop], n)
+            return _icr_choices(self.payload, self.parameters[start:stop], n)
+        if self.mode == 'ICR':
+            return _icr_choices(self.payload, self.parameters[start:stop], n)
         p = self.payload
         result = np.full((stop-start, n), -1, dtype=np.int32)
         if 'oracle_target_score' in p:
@@ -132,7 +134,7 @@ class AllocationSweep:
             result[global_ids[witness_local[~from_budget]]-start] = p['starts']
             if from_budget.any():
                 values, inverse = np.unique(thresholds[from_budget], return_inverse=True)
-                decoded = _budget_choices(p, values, n)
+                decoded = _icr_choices(p, values, n)
                 result[global_ids[witness_local[from_budget]]-start] = decoded[inverse]
         for i, choices in zip(p['override_point'], p['override_choices']):
             point = global_ids[i]
@@ -149,7 +151,7 @@ class AllocationSweep:
         path = Path(path)
         if path.exists():
             raise FileExistsError(path)
-        metadata = dict(schema_version=1, mode=self.mode, query_ids=self.query_ids, model_ids=self.model_ids,
+        metadata = dict(schema_version=MODE_SCHEMA_VERSION, mode=self.mode, query_ids=self.query_ids, model_ids=self.model_ids,
                         encoding='integer-choice-recipe-v1')
         np.savez_compressed(path, parameters=self.parameters, metadata_json=np.asarray(json.dumps(metadata)), **self.payload)
 
@@ -157,24 +159,25 @@ class AllocationSweep:
     def load(cls, path):
         with np.load(path, allow_pickle=False) as arrays:
             metadata = json.loads(str(arrays['metadata_json']))
-            if metadata['schema_version'] != 1 or metadata['encoding'] != 'integer-choice-recipe-v1':
+            if metadata['schema_version'] not in (1, MODE_SCHEMA_VERSION) or metadata['encoding'] != 'integer-choice-recipe-v1':
                 raise ValueError('Unknown allocation encoding.')
             payload = {key: arrays[key] for key in arrays.files if key not in {'parameters', 'metadata_json'}}
-            return cls(metadata['mode'], arrays['parameters'], tuple(metadata['query_ids']), tuple(metadata['model_ids']), payload)
+            mode = read_mode(metadata['mode']) if metadata['schema_version'] == 1 else metadata['mode']
+            return cls(mode, arrays['parameters'], tuple(metadata['query_ids']), tuple(metadata['model_ids']), payload)
 
 
-def preference_sweep(predictions, grid):
+def mcr_sweep(predictions, grid):
     grid = _grid(grid)
-    choices = np.stack([preference_choices(predictions.quality, predictions.cost, value) for value in grid])
-    return AllocationSweep('P', grid, predictions.query_ids, predictions.model_ids, dict(choices=choices))
+    choices = np.stack([mcr_choices(predictions.quality, predictions.cost, value) for value in grid])
+    return AllocationSweep('MCR', grid, predictions.query_ids, predictions.model_ids, dict(choices=choices))
 
 
-def budget_sweep(predictions, grid):
-    return AllocationSweep('B', _grid(grid), predictions.query_ids, predictions.model_ids,
+def icr_sweep(predictions, grid):
+    return AllocationSweep('ICR', _grid(grid), predictions.query_ids, predictions.model_ids,
                            _schedule(predictions.quality, predictions.cost))
 
 
-def global_sweep(predictions, grid, *, tolerance=None):
+def acr_sweep(predictions, grid, *, tolerance=None):
     """Certify all feasible integer budgets using only predicted Q and C."""
     grid = _grid(grid)
     q, c = predictions.quality, predictions.cost
@@ -182,7 +185,7 @@ def global_sweep(predictions, grid, *, tolerance=None):
     if not np.isfinite(tolerance) or tolerance < 0:
         raise ValueError('Quality tolerance must be finite and nonnegative.')
     schedule = _schedule(q, c)
-    allocator = GlobalAllocator(q, c)
+    allocator = ACRAllocator(q, c)
     minimum = allocator.minimum_total/len(q)
     assigned = grid >= minimum
     if not assigned.any():
@@ -190,8 +193,8 @@ def global_sweep(predictions, grid, *, tolerance=None):
                        ends=np.empty(0, dtype=int), use_witness=np.empty(0, dtype=bool),
                        override_point=np.empty(0, dtype=int), override_choices=np.empty((0,len(q)), dtype=int))
         certificate = pd.DataFrame(dict(parameter=grid, assigned=assigned))
-        return AllocationSweep('G', grid, predictions.query_ids, predictions.model_ids, payload), certificate
-    stats = budget_prediction_means(q, c, grid, schedule)
+        return AllocationSweep('ACR', grid, predictions.query_ids, predictions.model_ids, payload), certificate
+    stats = icr_prediction_means(q, c, grid, schedule)
     cheapest = dict(parameter=-1., mean_predicted_cost=minimum,
                     mean_predicted_quality=q[np.arange(len(q)), allocator.starts].mean())
     candidates = pd.concat([stats, pd.DataFrame([cheapest])], ignore_index=True)
@@ -209,19 +212,19 @@ def global_sweep(predictions, grid, *, tolerance=None):
     certificate = certificate.set_index('parameter').reindex(grid).rename_axis('parameter').reset_index()
     certificate['assigned'] = assigned
     certificate['quality_tolerance'] = tolerance
-    return AllocationSweep('G', grid, predictions.query_ids, predictions.model_ids, recipe), certificate
+    return AllocationSweep('ACR', grid, predictions.query_ids, predictions.model_ids, recipe), certificate
 
 
 def pooled_budget_grid(predictions):
-    """Union all methods' native B/G budgets, then sample min(B count,G count) ranks."""
+    """Union all methods' native ICR/ACR budgets, then sample min(ICR count,ACR count) ranks."""
     budgets, means = [], []
     for p in predictions:
         native = np.unique(p.cost)
-        stats = budget_prediction_means(p.quality, p.cost, native)
+        stats = icr_prediction_means(p.quality, p.cost, native)
         budgets.append(native)
         means.append(np.unique(stats.mean_predicted_cost))
     b, g = (np.unique(np.concatenate(values)) for values in (budgets, means))
     pool = np.union1d(b, g)
     index = np.rint(np.linspace(0, len(pool)-1, min(len(b), len(g)))).astype(int)
-    return pool[index], dict(B_union=len(b), G_union=len(g), BG_union=len(pool), sampled=len(index),
-                             sampling='Exact unions; mixed B/G sorted ranks; min(B count,G count); equal point weights')
+    return pool[index], dict(ICR_union=len(b), ACR_union=len(g), ICR_ACR_union=len(pool), sampled=len(index),
+                             sampling='Exact unions; mixed ICR/ACR sorted ranks; min(ICR count,ACR count); equal point weights')

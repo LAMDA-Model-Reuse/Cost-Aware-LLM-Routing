@@ -90,7 +90,7 @@ class GraphRouter(BaseRouter):
                 opt.step()
                 epoch_loss += loss.item() * preds.shape[0]
             avg = epoch_loss / sum([d.num_edges for d in dataset])
-            logging.info(f"[methods.GraphRouter.py] Epoch {epoch+1}/{epochs}, avg_loss={avg:.6f}")
+            logging.info(f"[GraphRouter] Epoch {epoch+1}/{epochs}, avg_loss={avg:.6f}")
         self.model.eval()
 
     def predict(self,X_test):

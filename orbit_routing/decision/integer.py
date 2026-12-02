@@ -4,10 +4,10 @@ from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.sparse import csr_matrix, eye, kron, vstack
 
 from .._validation import one_hot
-from .fractional import GlobalAllocator
+from .fractional import ACRAllocator
 
 
-def integer_policy(allocator: GlobalAllocator, budget, time_limit, *, quality_tolerance=0.0):
+def integer_policy(allocator: ACRAllocator, budget, time_limit, *, quality_tolerance=0.0):
     """Return an integer incumbent and a certified mean-quality upper bound."""
     q, c = allocator.q, allocator.c
     fractional = allocator.policy(budget)

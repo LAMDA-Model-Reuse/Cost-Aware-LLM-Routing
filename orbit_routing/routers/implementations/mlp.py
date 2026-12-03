@@ -17,7 +17,8 @@ import numpy as np
 import torch
 import torch.nn as nn
 import logging
-from .base import TrainingRouter as BaseRouter, init_model
+from .base import TrainingRouter as BaseRouter
+from .networks import init_model
 
 class MLPRouter(BaseRouter):
     def __init__(self, args, **data):

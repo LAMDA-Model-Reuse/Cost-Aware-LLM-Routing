@@ -1,5 +1,24 @@
 #!/usr/bin/env bash
 set -euo pipefail
+usage() {
+  echo "Usage: bash scripts/setup_routing_env.sh [eval|paper|train]"
+  echo "  eval: prediction evaluation; paper: figures and reproduction; train: all dependencies (default)"
+}
+if [[ ${1:-} == --help || ${1:-} == -h ]]; then
+  usage
+  exit 0
+fi
+if (( $# > 1 )); then
+  usage >&2
+  exit 2
+fi
+profile=${1:-train}
+case "$profile" in
+  eval) install_target='.' ;;
+  paper) install_target='.[paper]' ;;
+  train) install_target='.[paper,train]' ;;
+  *) usage >&2; exit 2 ;;
+esac
 cd "$(dirname "$0")/.."
 venv_dir="${ORBIT_VENV:-$PWD/.venv}"
 python_bin="${ORBIT_PYTHON:-python3}"
@@ -10,11 +29,13 @@ if ! "$venv_dir/bin/python" -m pip --version >/dev/null 2>&1; then
   curl -fL https://bootstrap.pypa.io/get-pip.py -o "$bootstrap_file"
   "$venv_dir/bin/python" "$bootstrap_file"
 fi
-# CPU is sufficient for offline learned routers; replace this installation with
-# a matching CUDA build if accelerator training is required.
+index_args=()
+if [[ $profile == train ]]; then
+  # The frozen training configuration uses CPU dependencies.
+  index_args=(--extra-index-url https://download.pytorch.org/whl/cpu)
+fi
 "$venv_dir/bin/python" -m pip install \
-  --extra-index-url https://download.pytorch.org/whl/cpu \
-  -c constraints.txt '.[paper,train]'
+  "${index_args[@]}" -c constraints.txt "$install_target"
 "$venv_dir/bin/python" -m pip check
 "$venv_dir/bin/python" -m pip freeze > "$venv_dir/requirements-resolved.txt"
 echo "Ready: $venv_dir/bin/python"

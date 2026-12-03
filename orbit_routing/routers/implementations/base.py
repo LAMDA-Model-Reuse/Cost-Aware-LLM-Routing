@@ -8,7 +8,6 @@ import numpy as np
 import torch
 from torch.utils.data import TensorDataset, DataLoader
 from .cost import SharedCostPredictor
-from .networks import init_model, KMeansWrapper
 
 
 class TrainingRouter(ABC):

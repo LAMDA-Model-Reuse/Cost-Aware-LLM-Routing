@@ -38,6 +38,7 @@ dist/
 
 # Inputs, model weights, generated data and runtime outputs.
 /data/*
+!/data/README.md
 !/data/studies/
 /models/
 /all-MiniLM-L6-v2/
@@ -74,7 +75,6 @@ dist/
 /data/studies/**/historical_training_records/
 
 # Internal development tools and local website tooling.
-/tests/
 /experiments/
 /scripts/checks/
 /leaderboard/
@@ -82,7 +82,6 @@ dist/
 /scratch/
 /tmp/
 /temp/
-/test_*.py
 /verify_*.py
 /audit_*.py
 /debug_*.py

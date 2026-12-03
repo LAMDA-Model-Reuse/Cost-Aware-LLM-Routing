@@ -3,21 +3,19 @@ from copy import deepcopy
 from importlib import import_module
 from time import perf_counter
 
-import numpy as np
-
 from .base import FittedRouterAdapter
 from ..schemas import GroundTruth
 
 
 ROUTERS = {
-    'CarrotRouter': ('CarrotRouter','CarrotRouter'),
+    'CarrotRouter': ('carrot','CarrotRouter'),
     'mlp': ('mlp','MLPRouter'),
-    'knn': ('kNNRouter','kNNRouter'),
-    'GraphRouter': ('GraphRouter','GraphRouter'),
-    'SaveRouter': ('SaveRouter','SaveRouter'),
-    'UniRoute': ('UniRoute','UniRoute'),
-    'EmbedLLM': ('EmbedLLM','EmbedLLM'),
-    'MIRT': ('MIRT','MIRT'),
+    'knn': ('knn','kNNRouter'),
+    'GraphRouter': ('graph','GraphRouter'),
+    'SaveRouter': ('save','SaveRouter'),
+    'UniRoute': ('uniroute','UniRoute'),
+    'EmbedLLM': ('embedllm','EmbedLLM'),
+    'MIRT': ('mirt','MIRT'),
 }
 
 

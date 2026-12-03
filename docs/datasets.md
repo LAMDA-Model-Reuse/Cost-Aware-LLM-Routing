@@ -1,6 +1,19 @@
-# Data formats and compatibility
+# Datasets and formats
 
 The repository includes four frozen datasets in `data/studies/`: benchmark prompts and outcomes, split identities, reference predictions, per-seed training configurations and frozen encoder features. Encoder weights and raw model responses are not required or bundled. Data retain the source terms listed in `data/studies/NOTICE.md`.
+
+## Preparation and supported subsets
+
+Cloning the repository supplies every input needed by the documented commands. No separate raw-data download or preprocessing is required. Preserve the self-contained directories and their manifests; write new predictions and evaluations to a new output directory. The original benchmark is [LLMRouterBench](https://huggingface.co/datasets/NPULH/LLMRouterBench); source terms and coefficient provenance are in [NOTICE.md](../data/studies/NOTICE.md).
+
+| Pool | Train / validation / test requests | Tasks | Candidate models |
+| --- | --- | --- | --- |
+| USD12 | 3,982 / 996 / 7,468 | ArenaHard, HLE, SWE-bench, SimpleQA, GPQA, MMLU-Pro, LiveCodeBench, Tau2, LiveMathBench, AIME | `configs/model_pools/usd12.json` |
+| Energy16 | 937 / 235 / 1,759 | ArenaHard, GPQA, MMLU-Pro, LiveCodeBench, LiveMathBench, AIME | `configs/model_pools/energy16.json` |
+
+Both pools have MiniLM and Qwen3 feature variants. MiniLM features have 384 dimensions and Qwen3 features have 1,024 dimensions. The Qwen3 revision and long-input handling are recorded in its manifests. MiniLM's original encoder revision is not available; the supplied feature arrays, rather than a fresh encoding, define its reproduction input.
+
+`queries.parquet` stores request IDs, prompts, tasks, split labels and row order. `ground_truth.parquet` stores per-request/model quality and cost labels; the energy pool also retains completion counts and energy/carbon labels. The USD labels and their historical preparation are described in the model-pool provenance; only energy-label regeneration is an active preparation command. This repository evaluates recorded outcomes, rather than rerunning the underlying benchmark tasks against live LLMs.
 
 ## Prediction runs
 

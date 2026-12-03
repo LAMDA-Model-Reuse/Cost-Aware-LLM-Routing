@@ -1,39 +1,96 @@
-# ORBIT: Cost-Aware LLM Routing
+# Cost-Aware LLM Routing
 
-[Homepage](https://lamda-model-reuse.github.io/Cost-Aware-LLM-Routing/)
+ORBIT is a research framework for evaluating LLM routing under quality and cost constraints.
+[Homepage](https://lamda-model-reuse.github.io/Cost-Aware-LLM-Routing/) · [Reproduction guide](docs/reproduction.md)
 
-## 1. Install
+## Overview
 
-Run from the repository root with Python 3.10 and `curl` on Linux (CPU).
+LLMs differ in answer quality, monetary cost and energy use. ORBIT separates quality/cost prediction from model selection and outcome evaluation, so predictors can be compared under the same routing rules. It provides three decision modes, eight predictors, and fixed benchmark inputs for two encoder representations.
+
+## Method Overview
+
+Request features and model representations feed a predictor that estimates quality and cost for each candidate. MCR, ICR or ACR then selects models from those predictions; recorded outcomes are used only for evaluation. See [methodology](docs/methodology.md) for the objectives, metrics and Python interfaces.
+
+## Quick Start
+
+**1. Clone.**
 
 ```bash
-bash scripts/setup_routing_env.sh
+git clone https://github.com/LAMDA-Model-Reuse/Cost-Aware-LLM-Routing.git
+cd Cost-Aware-LLM-Routing
+```
+
+**2. Install.** Use Python 3.10, Bash and `curl` on Linux. The evaluation profile installs only the dependencies needed for this example.
+
+```bash
+bash scripts/setup_routing_env.sh eval
 source .venv/bin/activate
 ```
 
-## 2. Reproduce
+**3. Data.** The required benchmark inputs are already in `data/studies/`. This example uses the saved kNN predictions for `energy16`, seed 42, with 1,759 test requests and 16 candidate models. No model download or API key is needed.
 
-The four datasets, frozen encoder features, seeds 42–46 configurations and reference predictions are included in `data/studies/`. No separate data or model download is needed after installing dependencies.
-
-Use output directories that do not already exist.
+**4. Run.** From the repository root, choose an output directory that does not already exist:
 
 ```bash
+orbit-eval evaluate data/studies/energy16/predictions/knn_seed42.npz \
+  --config configs/examples/evaluation.json --output outputs/quickstart
+```
+
+**5. Output.** `outputs/quickstart/` contains `metrics.csv`, `summary.json`, `operating_points.csv`, `operating_points.parquet`, `assignments.parquet` and `manifest.json`. The example evaluates five operating points for each of MCR, ICR and ACR. It demonstrates the pipeline; full experiments use the grids described below.
+
+## Supported Benchmarks
+
+All four configurations use the bundled LLMRouterBench subsets. Splits, model order, reference predictions and encoder features are fixed; [data details](docs/datasets.md) list formats, sources and energy mappings.
+
+| Configuration | Task type | Data source / encoder | Evaluation |
+| --- | --- | --- | --- |
+| `usd12` | QA, reasoning, coding, agent tasks | LLMRouterBench / MiniLM | 12 models; quality–USD cost |
+| `energy16` | QA, reasoning, coding | LLMRouterBench / MiniLM | 16 models; quality–energy/carbon |
+| `qwen3_usd12` | Same USD12 tasks | LLMRouterBench / Qwen3 | 12 models; quality–USD cost |
+| `qwen3_energy16` | Same Energy16 tasks | LLMRouterBench / Qwen3 | 16 models; quality–energy/carbon |
+
+## Routing Methods
+
+The Quick Start command runs all three modes. In `configs/examples/evaluation.json`, `lambdas` controls MCR and `budgets` controls ICR/ACR.
+
+| Mode | Objective | Python entry point |
+| --- | --- | --- |
+| **MCR** — Marginal-Cost Routing | Maximize predicted quality minus λ × predicted cost per request | `MCRDecision.solve` |
+| **ICR** — Individual-Cost Routing | Maximize predicted quality within each request's budget | `ICRDecision.solve` |
+| **ACR** — Aggregate-Cost Routing | Maximize mean predicted quality under a batch mean-cost budget | `ACRDecision.solve` |
+
+## Reproducing Paper Results
+
+Install plotting dependencies, then evaluate all four configurations using seeds **42–46**:
+
+```bash
+bash scripts/setup_routing_env.sh paper
 ./reproduce.sh full data/studies outputs/reproduction
 ```
 
-Results for MCR, ICR and ACR, including metrics, figures, tables, cost-scaling and runtime measurements, are written to `outputs/reproduction/`.
+This generates evaluations, figures with source tables, cost-rescaling analyses and runtime measurements. The [reproduction guide](docs/reproduction.md) identifies the configurations, outputs, eight predictor baselines, encoder comparison and optional retraining commands. Reference-prediction replay uses fixed numerical inputs; retraining may introduce floating-point differences, and timing depends on hardware.
 
-To retrain from the saved seeds and configurations:
+## Repository Structure
 
-```bash
-orbit-eval train-suite --suite full --data data/studies --output outputs/trained
-./reproduce.sh full outputs/trained outputs/retrained_evaluation
+```text
+orbit_routing/
+  datasets/        # Data loading and energy labels
+  routers/         # Predictors, training adapters and frozen features
+  decision/        # MCR, ICR and ACR
+  metrics/         # Outcome evaluation
+  experiments/     # Experiment orchestration and packaged configuration
+  plotting/        # Figures and tables
+configs/           # Example evaluation and model/energy mappings
+data/studies/      # Self-contained reproduction inputs and training configs
+scripts/           # Environment setup
+docs/              # User guides and the original static homepage
+reproduce.sh       # Full experiment entry point
 ```
 
-Retraining can introduce floating-point roundoff. The bundled predictions preserve the reference evaluation inputs; runtime measurements depend on the machine.
+## Citation
 
-Energy is calculated as output tokens × joules per token. The model mapping and coefficients are included in `configs/model_pools/llmrouterbench_energy/`; carbon uses 400 gCO₂e/kWh. To regenerate these labels:
+Use [CITATION.cff](CITATION.cff) to cite the software and record the commit used. No paper citation is supplied in this repository.
 
-```bash
-orbit-eval energy-costs data/studies/energy16/ground_truth.parquet --output outputs/energy_costs
-```
+## License
+
+Code is distributed under [MIT](LICENSE). Bundled benchmark data, encoder-derived features and energy coefficients retain their upstream terms; see [data notices](data/studies/NOTICE.md), including the unresolved license provenance for the pinned ML.ENERGY v3 snapshot.

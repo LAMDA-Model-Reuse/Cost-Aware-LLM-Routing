@@ -1,4 +1,32 @@
-# MCR, ICR and ACR evaluation protocol
+# Methodology and evaluation protocol
+
+## Implementation map
+
+`datasets/` loads identity-aligned inputs. `routers/features.py` retrieves frozen query and model-description representations, while `routers/implementations/` supplies the eight prediction models. `routers/training.py` exposes `create_router` and the common training/prediction adapter. `decision/` uses predictions to allocate models; `metrics/` scores those allocations against recorded outcomes. `experiments/` composes these layers and `plotting/` renders the resulting tables.
+
+There is no separate task-decomposition stage in this implementation. The two base modules have distinct roles: `routers/base.py` defines the prediction interface; `routers/implementations/base.py` shares training preparation and cost handling. Runtime input checks in `_validation.py` are part of the library contract.
+
+The Python interface can route a saved prediction directly. Run this from the repository root after the evaluation installation:
+
+```python
+from orbit_routing.datasets import load_run
+from orbit_routing.decision import MCRDecision, ICRDecision, ACRDecision
+
+predictions, truth, metadata = load_run(
+    "data/studies/energy16/predictions/knn_seed42.npz"
+)
+for rule, parameter in [(MCRDecision(), 1.0),
+                        (ICRDecision(), 0.01),
+                        (ACRDecision(), 0.01)]:
+    decision = rule.solve(predictions, parameter)
+    print(decision.mode, decision.status)
+```
+
+`Decision.weights` is a requests × models allocation matrix, or `None` for an infeasible allocation. Integer decisions have one selected model per request; fractional ACR uses probabilities. Always inspect `status` and the solver certificate before consuming an allocation. The evaluation CLI also writes allocations to disk and scores them.
+
+To add a predictor, return `schemas.Predictions` with aligned request/model IDs and quality/cost matrices. Preserve raw predicted cost for PIR and cost-scaling analyses. Training implementations can use `create_router`'s registry and injected training data/features; they do not need to implement their own MCR/ICR/ACR rules. See [dataset contracts](datasets.md).
+
+## Numerical protocol
 
 The study suite uses `orbit-union-v2` numerical conventions. New artifacts use mode schema 2 with `MCR`, `ICR` and `ACR` labels. The decision rules, cost units and metric definitions are independent of the label schema.
 

@@ -13,7 +13,8 @@ Reference (BibTeX):
 import numpy as np
 import torch
 import torch.nn as nn
-from .base import TrainingRouter as BaseRouter, init_model
+from .base import TrainingRouter as BaseRouter
+from .networks import init_model
 import logging  
 
 class MIRT(BaseRouter):

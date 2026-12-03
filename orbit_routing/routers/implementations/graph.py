@@ -15,7 +15,8 @@ import numpy as np
 import torch
 import torch.nn as nn
 import logging
-from .base import TrainingRouter as BaseRouter, init_model
+from .base import TrainingRouter as BaseRouter
+from .networks import init_model
 from torch_geometric.data import Data
 from torch_geometric.loader import DataLoader
 

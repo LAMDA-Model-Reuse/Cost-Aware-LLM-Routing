@@ -122,10 +122,6 @@ reproduce.sh       # Full experiment entry point
 
 ## Citation
 
-### Three Types of Cost-Aware LLM Routing
-
-Please cite this paper when using its formulations, evaluation protocol, or experiments.
-
 ```bibtex
 @misc{lai2026threetypes,
   title  = {Three Types of Cost-Aware LLM Routing},
@@ -134,10 +130,6 @@ Please cite this paper when using its formulations, evaluation protocol, or expe
   url    = {https://github.com/LAMDA-Model-Reuse/Cost-Aware-LLM-Routing/blob/main/assets/three-types-of-cost-aware-llm-routing.pdf}
 }
 ```
-
-### ORBIT (Frontiers of Computer Science)
-
-Some predictor implementations were adapted from the separate [ORBIT toolbox](https://github.com/LAMDA-Model-Reuse/ORBIT). Please also cite the [published FCS article](https://doi.org/10.1007/s11704-026-61310-5) when using these implementations.
 
 ```bibtex
 @article{lai2026orbit,
@@ -149,8 +141,6 @@ Some predictor implementations were adapted from the separate [ORBIT toolbox](ht
   url     = {https://doi.org/10.1007/s11704-026-61310-5}
 }
 ```
-
-Machine-readable citation metadata is available in [CITATION.cff](CITATION.cff). When reporting reproduction results, also record the repository commit used.
 
 ## License
 

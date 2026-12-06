@@ -138,9 +138,9 @@
       const [label, direction, description] = definition(key), sorted = state.sort === key;
       const icon = sorted ? (state.direction === "asc" ? "↑" : "↓") : "↕";
       const unit = metricUnit(key);
-      const scope = key === "PIR" ? '<span class="metric-scope">Full preference range</span>' : unit ? '<span class="metric-scope metric-unit">' + escape(unit) + '</span>' : "";
+      const unitLabel = unit && unit !== "USD" ? '<span class="metric-unit">' + escape(unit) + '</span>' : "";
       const subscript = state.target === "energy" && ["BVM", "GBV", "BVM_carbon", "GBV_carbon"].includes(key) ? '<sub>' + (key.endsWith("_carbon") ? "carbon" : "energy") + '</sub>' : "";
-      return '<th scope="col" aria-sort="' + (sorted ? (state.direction === "asc" ? "ascending" : "descending") : "none") + '"><button type="button" data-sort="' + key + '" title="' + escape(description + (unit ? "; " + unit : "") + (key === "BU" ? "" : direction === "asc" ? "; lower is better" : "; higher is better")) + '" class="' + (sorted ? "sorted" : "") + '"><span>' + escape(label) + subscript + '</span><span class="sort-icon" aria-hidden="true">' + icon + '</span></button>' + scope + '</th>';
+      return '<th scope="col" aria-sort="' + (sorted ? (state.direction === "asc" ? "ascending" : "descending") : "none") + '"><button type="button" data-sort="' + key + '" title="' + escape(description + (unit ? "; " + unit : "") + (key === "BU" ? "" : direction === "asc" ? "; lower is better" : "; higher is better")) + '" class="' + (sorted ? "sorted" : "") + '"><span>' + escape(label) + subscript + '</span><span class="sort-icon" aria-hidden="true">' + icon + '</span></button>' + unitLabel + '</th>';
     }).join("") + "</tr>";
     const best = Object.fromEntries(keys.map(key => {
       const values = rows.map(row => row.metrics[key].mean).filter(finite);
@@ -148,7 +148,7 @@
     }));
     function rowHTML(row) {
       const rank = row.rank === null ? "—" : String(row.rank).padStart(2, "0");
-      return '<tr class="' + (row.rank === 1 ? "leader-row" : "") + '"><td><div class="method-cell"><span class="rank ' + (row.rank === 1 ? "top" : "") + '">' + rank + '</span><span class="method-identity">' + (affiliations[row.method] || "") + '<span class="method-name">' + escape(displayName(row.method)) + '</span></span></div></td>' + keys.map(key => {
+      return '<tr><td><div class="method-cell"><span class="rank">' + rank + '</span><span class="method-identity">' + (affiliations[row.method] || "") + '<span class="method-name">' + escape(displayName(row.method)) + '</span></span></div></td>' + keys.map(key => {
         const metric = row.metrics[key], missing = !finite(metric.mean);
         const highlight = key !== "BU" && !missing && tied(metric.mean, best[key]);
         const detail = missing ? (metric.count + "/" + runs.length + " runs defined") : finite(metric.std) ? "± " + format(metric.std, key) : "";
@@ -204,7 +204,6 @@
     tabs[next].click(); tabs[next].focus();
   });
   $("#parameter").addEventListener("input", event => {state.indices[state.target][state.mode] = Number(event.target.value); render();});
-  $("#reset").addEventListener("click", () => {state.indices[state.target][state.mode] = defaults[state.target][state.mode]; setDefaultSort(); render();});
   $("#ranking-table thead").addEventListener("click", event => { const button = event.target.closest("button[data-sort]"); if (!button) return; const key = button.dataset.sort; state.direction = state.sort === key ? (state.direction === "asc" ? "desc" : "asc") : definitions[key][1]; state.sort = key; renderTable(); $("[data-sort='" + key + "']").focus(); });
   restoreLegacySelection(); cleanLocation(); render();
 })();

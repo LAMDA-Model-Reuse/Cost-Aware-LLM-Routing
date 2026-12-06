@@ -6,21 +6,20 @@
   const apply = value => {
     const theme = value === "light" ? "light" : "dark";
     root.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "light" ? "#f6f3e9" : "#171b15");
-    const button = document.getElementById("theme-toggle");
-    if (button) {
-      button.setAttribute("aria-pressed", String(theme === "light"));
-      button.title = theme === "light" ? "Switch to dark mode" : "Switch to light mode";
-      button.querySelector(".theme-label").textContent = theme === "light" ? "Dark" : "Light";
-    }
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "light" ? "#fafbf9" : "#171b15");
+    document.querySelectorAll("[data-theme-value]").forEach(button => {
+      button.setAttribute("aria-pressed", String(button.dataset.themeValue === theme));
+    });
   };
   let saved;
   try { saved = localStorage.getItem(key); } catch (_) { /* Storage can be disabled. */ }
   apply(saved);
   document.addEventListener("DOMContentLoaded", () => {
     apply(root.dataset.theme);
-    document.getElementById("theme-toggle")?.addEventListener("click", () => {
-      apply(root.dataset.theme === "light" ? "dark" : "light");
+    document.getElementById("theme-switch")?.addEventListener("click", event => {
+      const button = event.target.closest("button[data-theme-value]");
+      if (!button) return;
+      apply(button.dataset.themeValue);
       try { localStorage.setItem(key, root.dataset.theme); } catch (_) { /* The toggle still works without persistence. */ }
     });
   });

@@ -88,15 +88,15 @@
     }
   },
   "homepage_logos": {
-    "purpose": "Identify paper author affiliations (selected institutions for CARROT) and the explicitly labelled related work for MLPRouter. No endorsement is implied.",
+    "purpose": "Identify the first listed author's institution for each routing paper. If that author lists multiple institutions, show the first listed institution. MLPRouter identifies explicitly labelled related work. No endorsement is implied.",
     "rights": "Institution and company marks belong to their respective owners and are not relicensed under the repository MIT license.",
     "method_sources": {
       "CarrotRouter": {
         "institutions": [
-          "University of Michigan",
-          "IBM Research"
+          "University of Michigan"
         ],
-        "source": "https://arxiv.org/abs/2502.03261"
+        "source": "https://arxiv.org/pdf/2502.03261",
+        "first_author": "Seamus Somerstep"
       },
       "mlp": {
         "institutions": [
@@ -112,11 +112,11 @@
       },
       "SaveRouter": {
         "institutions": [
-          "Nanjing University / LAMDA",
-          "Hong Kong University of Science and Technology",
-          "SinapisAI"
+          "Nanjing University / LAMDA"
         ],
-        "source": "https://github.com/LAMDA-Model-Reuse/SaveRouter"
+        "source": "https://arxiv.org/pdf/2609.37402",
+        "first_author": "Guannan Lai",
+        "notes": "First listed university; Guannan Lai also lists SinapisAI in the paper."
       },
       "UniRoute": {
         "institutions": [
@@ -129,6 +129,13 @@
           "UC Berkeley"
         ],
         "source": "https://arxiv.org/abs/2410.02223"
+      },
+      "MIRT": {
+        "institutions": [
+          "University of Science and Technology of China"
+        ],
+        "first_author": "Wei Song",
+        "source": "https://aclanthology.org/2025.acl-long.761/"
       }
     },
     "assets": [
@@ -139,32 +146,10 @@
         "sha256": "a7ba0b2c71870f679d10efe980b3943a4af13bcf6a8136261bda123deeaf65bf"
       },
       {
-        "path": "docs/logos/sinapis.svg",
-        "institution": "SinapisAI",
-        "source": "https://sinapisai.com/Logo.svg?v=20260710",
-        "sha256": "fcec526cf6b5627be4fc1baec9319433f0169f5c27b98582c633d2067f6e79c3"
-      },
-      {
-        "path": "docs/logos/hkust.ico",
-        "institution": "Hong Kong University of Science and Technology",
-        "source": "https://hkust.edu.hk/themes/custom/hkust/favicon.ico",
-        "sha256": "406731edb9361f378cbc6345dd077d9175ce9ed5d332dcc354cad2fae0394f29"
-      },
-      {
         "path": "docs/logos/michigan.ico",
         "institution": "University of Michigan",
         "source": "https://umich.edu/favicon.ico",
         "sha256": "8202cd7a3d86d53f5fdd904ab714c0766e24f43b8d823786e51e50310345bf8c"
-      },
-      {
-        "path": "docs/logos/ibm.svg",
-        "institution": "IBM Research",
-        "source": "https://raw.githubusercontent.com/carbon-design-system/carbon-for-ibm-dotcom/main/packages/styles/icons/svg/IBM-8bar-logo--h23.svg",
-        "sha256": "f39583ce068e0ed0b279a1a324da4065788a5b011305059a3c89a3617134969a",
-        "license": "Apache-2.0 for the source asset; IBM trademark rights retained",
-        "license_file": "docs/logos/IBM-LICENSE.txt",
-        "source_sha256": "fbc1f7f3e5f8af25978270b0dfbd25a5bf0ddab65f87de7fb2edb529cf0e68f2",
-        "modifications": "Explicit black fill for standalone image rendering; original logo path geometry unchanged."
       },
       {
         "path": "docs/logos/berkeley.png",
@@ -189,6 +174,12 @@
         "institution": "University of Illinois Urbana-Champaign",
         "source": "https://cdn.brand.illinois.edu/favicon.ico",
         "sha256": "f3297b1dd29a6ac13670b99c832fd77c93ee8af1da48e0c109c1c5763a72bd41"
+      },
+      {
+        "path": "docs/logos/ustc.ico",
+        "institution": "University of Science and Technology of China",
+        "source": "https://en.ustc.edu.cn/images/logo.ico",
+        "sha256": "e75fcb3cbbdc7f11ef05230a916778c982a4c15a661fd6b0a0ab148faee37fce"
       }
     ]
   }

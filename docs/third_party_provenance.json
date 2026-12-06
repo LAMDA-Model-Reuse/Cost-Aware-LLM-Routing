@@ -76,7 +76,7 @@
       "display_name": "MIRT-Router",
       "reference": "https://aclanthology.org/2025.acl-long.761/",
       "original_implementation": "https://github.com/Mercidaiha/IRT-Router/blob/main/router/MIRT.py",
-      "relationship": "ORBIT adaptation of the MIRT-Router branch in Section 4.2.1 of IRT-Router (Song et al., ACL 2025), not the NIRT variant or the full cold-start evaluation pipeline.",
+      "relationship": "Adaptation of the MIRT-Router branch in Section 4.2.1 of IRT-Router (Song et al., ACL 2025), not the NIRT variant or the full cold-start evaluation pipeline.",
       "adaptations": "Uses frozen benchmark query/model-description embeddings and separate performance (BCE) and cost (MSE) networks. The underlying multidimensional item response theory predates IRT-Router."
     },
     "mlp": {
@@ -88,7 +88,7 @@
     }
   },
   "homepage_logos": {
-    "purpose": "Identify the first listed author's institution for each routing paper. If that author lists multiple institutions, show the first listed institution. MLPRouter identifies explicitly labelled related work. No endorsement is implied.",
+    "purpose": "Identify the first listed author's institution for each routing paper. If that author lists multiple institutions, show the first listed institution. The MLP card identifies explicitly labelled related work. No endorsement is implied.",
     "rights": "Institution and company marks belong to their respective owners and are not relicensed under the repository MIT license.",
     "method_sources": {
       "CarrotRouter": {
@@ -100,7 +100,7 @@
       },
       "mlp": {
         "institutions": [
-          "TensorOpera — related MLP-Router work; ORBIT uses a local regression baseline"
+          "TensorOpera"
         ],
         "source": "https://aclanthology.org/2024.emnlp-industry.34/"
       },
@@ -165,7 +165,7 @@
       },
       {
         "path": "docs/logos/tensoropera.ico",
-        "institution": "TensorOpera — related MLP-Router work; ORBIT uses a local regression baseline",
+        "institution": "TensorOpera",
         "source": "https://tensoropera.ai/favicon.ico",
         "sha256": "20bd5c23628bc4ba861dc12284715a1893d19b8fe3a20f15d4719500e22b6bf9"
       },

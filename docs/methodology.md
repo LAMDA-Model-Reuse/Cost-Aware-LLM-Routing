@@ -28,7 +28,7 @@ To add a predictor, return `schemas.Predictions` with aligned request/model IDs 
 
 ## Numerical protocol
 
-The study suite uses `orbit-union-v2` numerical conventions. New artifacts use mode schema 2 with `MCR`, `ICR` and `ACR` labels. The decision rules, cost units and metric definitions are independent of the label schema.
+The study suite uses `cost-routing-union-v2` numerical conventions. New artifacts use mode schema 2 with `MCR`, `ICR` and `ACR` labels. The decision rules, cost units and metric definitions are independent of the label schema.
 
 ## Inputs and separation
 
@@ -55,8 +55,8 @@ For each request and budget b, maximize predicted quality among candidates with 
 
 For feasibility metrics, exclude requests with no truly affordable candidate:
 
-- BVR: fraction of eligible requests whose chosen true cost exceeds b.
-- BVM: mean positive cost excess over eligible requests, including zero excesses.
+- IBVR: fraction of eligible requests whose chosen true cost exceeds b.
+- IBVM: mean positive cost excess over eligible requests, including zero excesses.
 - FQR: mean quality regret against the best truly affordable model, further restricted to requests whose chosen model is truly affordable. An empty denominator is undefined.
 - FSE: fraction of eligible request/model pairs whose predicted and true feasibility disagree.
 
@@ -68,11 +68,11 @@ Maximize mean predicted quality subject to a mean predicted cost cap. Integer al
 
 The integer scan retains feasible incumbents and a fractional upper bound. It invokes SciPy/HiGHS only when the absolute mean-quality gap exceeds the configured tolerance. The study suite uses `1/N` for MiniLM USD12 and both energy studies, and `8e-5` for Qwen3 USD12. The runtime experiment uses `1/N` for every study. MILP uses a 0.5-second time limit and zero requested relative gap. A time limit alone does not certify an allocation: its retained feasible incumbent must satisfy the absolute tolerance.
 
-- GOG: true fractional-oracle quality minus routed quality, defined only when the actual mean cost satisfies the budget.
-- GBV: positive actual mean-cost excess; undefined when no complete allocation exists.
-- BU: actual mean cost divided by the budget, defined for positive budgets and an existing allocation.
+- AOG: true fractional-oracle quality minus routed quality, defined only when the actual mean cost satisfies the budget.
+- ABV: positive actual mean-cost excess; undefined when no complete allocation exists.
+- ABU: actual mean cost divided by the budget, defined for positive budgets and an existing allocation.
 
-Summaries also report common-assigned and common-budget-met subsets. The displayed ACR Oracle curve uses exact integer dynamic programming for scores in {0,0.5,1}. The GOG and Oracle BU references allow fractional allocation and therefore need not equal the displayed integer curve.
+Summaries also report common-assigned and common-budget-met subsets. The displayed ACR Oracle curve uses exact integer dynamic programming for scores in {0,0.5,1}. The AOG and Oracle ABU references allow fractional allocation and therefore need not equal the displayed integer curve.
 
 ## Shared ICR/ACR budget grid
 

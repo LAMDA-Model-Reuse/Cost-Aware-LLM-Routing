@@ -48,7 +48,7 @@ The predefined suites expect four studies, seeds 42–46 and the encoder/model-p
 - `carbon_g = energy_j / 3600000 * 400`
 - `cost = energy_j / max(energy_j)` over the complete retained dataset, including all splits.
 
-`orbit-eval energy-costs data/studies/energy16/ground_truth.parquet --output outputs/energy_costs` writes the calculated labels and their coefficient hashes. If processing a subset, pass the full dataset's `--scale` to preserve its normalization. These are energy estimates from the declared profiles; proxy matches are not measurements of the target model itself.
+`cost-routing-eval energy-costs data/studies/energy16/ground_truth.parquet --output outputs/energy_costs` writes the calculated labels and their coefficient hashes. If processing a subset, pass the full dataset's `--scale` to preserve its normalization. These are energy estimates from the declared profiles; proxy matches are not measurements of the target model itself.
 
 ## Results
 
@@ -56,8 +56,8 @@ New decisions, tables and allocation files use `MCR`, `ICR` and `ACR`. Study rep
 
 ## Historical input compatibility
 
-Historical mode keys `P`, `B`, `G` map to `MCR`, `ICR`, `ACR` only at input boundaries. Readers accept version-1 allocation files and historical result tables; plotting writes the new names. The old `orbit-pbg-v1` one-run config maps to `orbit-routing-v2`, including `global_allocation` → `acr_allocation`, `budget_fallback` → `icr_fallback` and `budget_tie_break` → `icr_tie_break`.
+Historical mode keys `P`, `B`, `G` map to `MCR`, `ICR`, `ACR` at input boundaries. Historical table columns `BVR`, `BVM`, `GOG`, `GBV` and `BU` map to `IBVR`, `IBVM`, `AOG`, `ABV` and `ABU`. New results use the paper's labels.
 
-The historical study label `orbit-pooled-bg-v1` is read as `orbit-study-v2`, so newly trained study manifests also use current terminology. This changes a label, not the numerical protocol.
+Older one-run and study protocol labels are accepted and normalized to `cost-routing-v2` and `cost-routing-study-v2`, respectively. The numerical protocol is unchanged.
 
 The compatibility reader does not rewrite stored inputs or their hashes. Older homepage links restore their corresponding mode. Start a new output directory when changing mode schema; an unfinished older suite cannot be resumed into a mixture of old and new outputs.

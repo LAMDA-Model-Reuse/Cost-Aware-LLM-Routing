@@ -52,10 +52,10 @@
     title: "ICR · Metric formulas",
     objective: equation("Individual-Cost Routing: maximize predicted quality among predicted feasible models", row(policyICR, par(b), op("∈"), argmax(row(j, op(":"), chat, op("≤"), b)), qhat)),
     html: grid([
-      card('BVR · Budget Violation Rate',
-        equation("Budget violation rate", row(metric("BVR"), par(b), op("="), avg(par(row(n(1), op("−"), Fi)))))),
-      card('BVM · Budget Violation Magnitude',
-        equation("Average positive excess cost", row(metric("BVM"), par(b), op("="), avg(positive(row(ct, op("−"), b)))))),
+      card('IBVR · Individual Budget Violation Rate',
+        equation("Budget violation rate", row(metric("IBVR"), par(b), op("="), avg(par(row(n(1), op("−"), Fi)))))),
+      card('IBVM · Individual Budget Violation Magnitude',
+        equation("Average positive excess cost", row(metric("IBVM"), par(b), op("="), avg(positive(row(ct, op("−"), b)))))),
       card('FQR · Feasible Quality Regret',
         equation("Feasible quality regret, defined only for a nonempty feasible set", row(metric("FQR"), par(b), op("="), frac(row(sum("i", "N"), Fi, bracket(row(oracleQualityICR, par(b), op("−"), qt))), row(sum("i", "N"), Fi)))) +
         equation("Condition for FQR to be defined", row(sum("i", "N"), Fi, op("&gt;"), n(0)))),
@@ -66,15 +66,15 @@
   const ACR = {
     title: "ACR · Metric formulas",
     objective: equation("Aggregate-Cost Routing objective", row(max(v("π")), avg(chosenQ))) +
-      equation("Global average cost constraint", row(avg(chosenC), op("≤"), beta)),
+      equation("Aggregate mean cost constraint", row(avg(chosenC), op("≤"), beta)),
     html: grid([
-      card('GOG · Global Oracle Gap',
-        equation("Oracle gap for truly budget-feasible policies", row(metric("GOG"), par(beta), op("="), Qoracle, par(beta), op("−"), Qbar, par(beta))) +
-        equation("True budget feasibility required for GOG", row(Cbar, par(beta), op("≤"), beta))),
-      card('GBV · Global Budget Violation',
-        equation("Global average cost excess", row(metric("GBV"), par(beta), op("="), positive(row(Cbar, par(beta), op("−"), beta))))),
-      card('BU · Budget Utilization',
-        equation("Global budget utilization at positive budgets", row(metric("BU"), par(beta), op("="), frac(row(Cbar, par(beta)), beta), op(","), words("  "), beta, op("&gt;"), n(0))), true)
+      card('AOG · Aggregate Oracle Gap',
+        equation("Oracle gap for truly budget-feasible policies", row(metric("AOG"), par(beta), op("="), Qoracle, par(beta), op("−"), Qbar, par(beta))) +
+        equation("True budget feasibility required for AOG", row(Cbar, par(beta), op("≤"), beta))),
+      card('ABV · Aggregate Budget Violation',
+        equation("Aggregate mean cost excess", row(metric("ABV"), par(beta), op("="), positive(row(Cbar, par(beta), op("−"), beta))))),
+      card('ABU · Aggregate Budget Utilization',
+        equation("Aggregate budget utilization at positive budgets", row(metric("ABU"), par(beta), op("="), frac(row(Cbar, par(beta)), beta), op(","), words("  "), beta, op("&gt;"), n(0))), true)
     ])
   };
   window.ORBIT_METRICS = {MCR, ICR, ACR};

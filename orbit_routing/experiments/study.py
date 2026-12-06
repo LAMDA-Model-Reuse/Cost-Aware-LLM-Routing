@@ -37,7 +37,7 @@ def environment():
 
 
 def _summary(points, mode):
-    keys = {'MCR':['regret','OA'], 'ICR':['BVR','BVM','FQR','FSE'], 'ACR':['GOG','GBV','BU']}[mode]
+    keys = {'MCR':['regret','OA'], 'ICR':['IBVR','IBVM','FQR','FSE'], 'ACR':['AOG','ABV','ABU']}[mode]
     record = dict(points=len(points), assigned_points=int(points.assigned.sum()))
     for key in keys:
         record[key] = points[key].mean()
@@ -54,7 +54,7 @@ def replay_study(source, output, *, integer_tolerance=None):
     identity = dict(schema_version=2, mode_schema_version=MODE_SCHEMA_VERSION, status='running', source_manifest_sha256=sha256(source/'manifest.json'),
                     methods=manifest['methods'], seeds=manifest['seeds'], models=manifest['models'],
                     cost_unit=manifest['cost_unit'], physical_cost_scale=manifest['physical_cost_scale'],
-                    protocol_version='orbit-union-v2', primary_pir='uniform_alpha_minmax_raw_cost',
+                    protocol_version='cost-routing-union-v2', primary_pir='uniform_alpha_minmax_raw_cost',
                     additional_pir='uniform_discrete_lambda', integer_tolerance='1/N' if integer_tolerance is None else float(integer_tolerance), solver_time_limit_seconds=.5,
                     auc_conventions={'nAUC':'Historical equal-cost mean pooling before the upper envelope',
                                      'frontier_nAUC':'Highest observed quality at each cost before the upper envelope',
@@ -62,7 +62,7 @@ def replay_study(source, output, *, integer_tolerance=None):
                                      'extension':'Zero below the first point; endpoint above the last; no fictitious ramp',
                                      'aggregation':'Per-seed areas, then seed mean and sample SD'},
                     oracle_curve='Exact integer half-point-score DP for ACR; true MCR/ICR decisions',
-                    oracle_metric='Fractional randomized empirical oracle for GOG and Oracle BU',
+                    oracle_metric='Fractional randomized empirical oracle for AOG and Oracle ABU',
                     environment=environment())
     if 'encoder' in manifest:
         identity['encoder'] = manifest['encoder']
@@ -106,7 +106,7 @@ def replay_study(source, output, *, integer_tolerance=None):
                     for col in certificate:
                         if col not in table:
                             table[col] = certificate[col]
-                    gs[method] = table[['assigned','GOG','GBV','BU']]
+                    gs[method] = table[['assigned','AOG','ABV','ABU']]
                 table.to_parquet(folder/f'{mode}.parquet', index=False, compression='zstd')
                 summary = dict(seed=seed, method=method, mode=mode, **errors, **_summary(table,mode),
                                decision_recipe_seconds=decision_seconds)
@@ -120,14 +120,14 @@ def replay_study(source, output, *, integer_tolerance=None):
                 curves[seed,mode,method] = cost_points(raw, len(truth.query_ids))
             print(f'Replayed {method} seed={seed}: {len(grid)} shared ICR/ACR budgets', flush=True)
         assigned = np.logical_and.reduce([g.assigned.to_numpy() for g in gs.values()])
-        met = np.logical_and.reduce([g.GOG.notna().to_numpy() for g in gs.values()])
-        pd.DataFrame(dict(parameter=grid,ACR_all_assigned=assigned,ACR_all_GOG_defined=met)).to_csv(target/'shared_budget_grid.csv',index=False)
+        met = np.logical_and.reduce([g.AOG.notna().to_numpy() for g in gs.values()])
+        pd.DataFrame(dict(parameter=grid,ACR_all_assigned=assigned,ACR_all_AOG_defined=met)).to_csv(target/'shared_budget_grid.csv',index=False)
         for row in seed_summaries:
             if row['mode'] == 'ACR':
                 g = gs[row['method']]
-                row.update(common_assigned_points=int(assigned.sum()), common_GOG_points=int(met.sum()),
-                           GOG_on_common_met=g.GOG[met].mean(), GBV_on_common_assigned=g.GBV[assigned].mean(),
-                           BU_on_common_assigned=g.BU[assigned].mean())
+                row.update(common_assigned_points=int(assigned.sum()), common_AOG_points=int(met.sum()),
+                           AOG_on_common_met=g.AOG[met].mean(), ABV_on_common_assigned=g.ABV[assigned].mean(),
+                           ABU_on_common_assigned=g.ABU[assigned].mean())
         predicted_oracle = Predictions(first_truth.quality,first_truth.cost,first_truth.query_ids,first_truth.model_ids,
                                        raw_cost=first_truth.cost)
         ref = target/'Oracle'
@@ -146,9 +146,9 @@ def replay_study(source, output, *, integer_tolerance=None):
                 table['oracle_fractional_quality'] = oracle.fractional(grid)
                 lo, hi = oracle.prefix['mean_predicted_cost'][[0,-1]]
                 use = (grid>=lo)&(grid>0)
-                row = dict(GOG=0.,GBV=0.,BU=float((np.minimum(grid[use],hi)/grid[use]).mean()),
-                           assigned_points=int(use.sum()), GOG_defined=int(use.sum()),GOG_on_common_met=0.,
-                           GBV_on_common_assigned=0.,BU_on_common_assigned=float((np.minimum(grid[use&assigned],hi)/grid[use&assigned]).mean()))
+                row = dict(AOG=0.,ABV=0.,ABU=float((np.minimum(grid[use],hi)/grid[use]).mean()),
+                           assigned_points=int(use.sum()), AOG_defined=int(use.sum()),AOG_on_common_met=0.,
+                           ABV_on_common_assigned=0.,ABU_on_common_assigned=float((np.minimum(grid[use&assigned],hi)/grid[use&assigned]).mean()))
             table.to_parquet(ref/f'{mode}.parquet',index=False,compression='zstd')
             curves[seed,mode,'Oracle'] = cost_points(table[['parameter','mean_cost','mean_quality']],len(first_truth.query_ids))
             seed_summaries.append(dict(seed=seed,method='Oracle',mode=mode,**row))

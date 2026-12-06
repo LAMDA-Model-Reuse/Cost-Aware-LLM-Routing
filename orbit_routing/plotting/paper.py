@@ -93,7 +93,7 @@ def render_paper(evaluation, output, *, carbon_intensity=None):
     # The error-vs-decision analysis retains all individual seeds and avoids
     # treating budget points from the same fitted router as independent samples.
     from scipy.stats import spearmanr
-    comparisons=[('MCR','quality_mae','PIR'),('ICR','cost_mae','BVR'),('ICR','quality_mae','FQR'),('ACR','quality_mae','GOG')]
+    comparisons=[('MCR','quality_mae','PIR'),('ICR','cost_mae','IBVR'),('ICR','quality_mae','FQR'),('ACR','quality_mae','AOG')]
     fig,axes=plt.subplots(1,4,figsize=(18,4.8),layout='constrained')
     associations=[]
     data=samples[samples.method.ne('Oracle')]

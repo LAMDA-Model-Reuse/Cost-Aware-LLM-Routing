@@ -6,5 +6,5 @@ set -euo pipefail
 mode=${1:-quick}
 data_root=${2:-data/studies}
 output_root=${3:-outputs/reproduction}
-orbit_python=${ORBIT_PYTHON:-python3}
-exec "$orbit_python" -m orbit_routing reproduce --suite "$mode" --data "$data_root" --output "$output_root"
+cost_routing_python=${COST_ROUTING_PYTHON:-${ORBIT_PYTHON:-python3}}
+exec "$cost_routing_python" -m orbit_routing reproduce --suite "$mode" --data "$data_root" --output "$output_root"

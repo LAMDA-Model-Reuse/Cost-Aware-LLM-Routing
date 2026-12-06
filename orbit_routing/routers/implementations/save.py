@@ -1,4 +1,4 @@
-"""ORBIT adapter for the official SAVERouter sparse-supervision pipeline."""
+"""Adapter for the official SAVERouter sparse-supervision pipeline."""
 
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ class SaveRouter(BaseRouter):
         except ImportError as exc:
             raise RuntimeError(
                 "SaveRouter requires the official saverouter package. "
-                "Install ORBIT with python -m pip install '.[train]' "
+                "Install this repository with python -m pip install '.[train]' "
                 "or install SaveRouter from its official repository."
             ) from exc
         return FixedKSparseRouter, GroupAssigner, TextFeatureEncoder, simulate_fixed_k_supervision
@@ -135,7 +135,7 @@ class SaveRouter(BaseRouter):
             raise RuntimeError("SaveRouter must be trained before predict().")
         group_test = self._group_features(test_embedding, training=False)
         if len(group_test) != len(self.test_df):
-            raise ValueError("SaveRouter predictions must align with ORBIT's test split.")
+            raise ValueError("SaveRouter predictions must align with the study's test split.")
         test_groups = self.group_assigner.predict(group_test)
         context_test = self.feature_encoder.transform(
             texts=self.test_df["prompt"].astype(str).tolist(),

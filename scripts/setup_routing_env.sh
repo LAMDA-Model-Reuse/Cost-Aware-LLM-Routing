@@ -20,11 +20,11 @@ case "$profile" in
   *) usage >&2; exit 2 ;;
 esac
 cd "$(dirname "$0")/.."
-venv_dir="${ORBIT_VENV:-$PWD/.venv}"
-python_bin="${ORBIT_PYTHON:-python3}"
+venv_dir="${COST_ROUTING_VENV:-${ORBIT_VENV:-$PWD/.venv}}"
+python_bin="${COST_ROUTING_PYTHON:-${ORBIT_PYTHON:-python3}}"
 "$python_bin" -m venv --without-pip "$venv_dir"
 if ! "$venv_dir/bin/python" -m pip --version >/dev/null 2>&1; then
-  bootstrap_file="$(mktemp /tmp/orbit-pip-XXXXXX.py)"
+  bootstrap_file="$(mktemp /tmp/cost-routing-pip-XXXXXX.py)"
   trap 'rm -f "$bootstrap_file"' EXIT
   curl -fL https://bootstrap.pypa.io/get-pip.py -o "$bootstrap_file"
   "$venv_dir/bin/python" "$bootstrap_file"

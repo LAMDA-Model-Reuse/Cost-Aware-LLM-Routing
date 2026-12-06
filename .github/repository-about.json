@@ -1,0 +1,16 @@
+{
+  "description": "Cost-aware LLM routing through three economic objectives: marginal-cost, individual-cost, and aggregate-cost routing, with a unified evaluation framework for financial costs and estimated energy use.",
+  "homepage": "https://lamda-model-reuse.github.io/Cost-Aware-LLM-Routing/",
+  "topics": [
+    "llm-routing",
+    "cost-aware-routing",
+    "marginal-cost-routing",
+    "individual-cost-routing",
+    "aggregate-cost-routing",
+    "budgeted-machine-learning",
+    "model-selection",
+    "llm-evaluation",
+    "energy-efficiency",
+    "reproducible-research"
+  ]
+}

@@ -1,10 +1,25 @@
 cff-version: 1.2.0
-message: "Please cite this software repository and the exact version you use."
+message: "Please cite the paper Three Types of Cost-Aware LLM Routing and record the repository commit you use."
 title: "ORBIT: Cost-Aware LLM Routing"
 type: software
 authors:
   - name: LAMDA-ORBIT
 repository-code: "https://github.com/LAMDA-Model-Reuse/Cost-Aware-LLM-Routing"
+url: "https://lamda-model-reuse.github.io/Cost-Aware-LLM-Routing/"
 license: MIT
 version: 0.2.0.dev0
 abstract: "A framework separating quality/cost prediction, marginal-cost/individual-cost/aggregate-cost routing decisions, and outcome evaluation."
+preferred-citation:
+  type: generic
+  title: "Three Types of Cost-Aware LLM Routing"
+  authors:
+    - family-names: Lai
+      given-names: Guannan
+    - family-names: Bian
+      given-names: Gelin
+    - family-names: Jiang
+      given-names: Jun-Peng
+    - family-names: Ye
+      given-names: Han-Jia
+  year: 2026
+  url: "https://github.com/LAMDA-Model-Reuse/Cost-Aware-LLM-Routing/blob/main/assets/three-types-of-cost-aware-llm-routing.pdf"

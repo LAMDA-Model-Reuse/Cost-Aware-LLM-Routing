@@ -16,8 +16,15 @@ _OLD_FIELDS = {
     'G_union': 'ACR_union',
     'BG_union': 'ICR_ACR_union',
     'G_all_assigned': 'ACR_all_assigned',
-    'G_all_GOG_defined': 'ACR_all_GOG_defined',
+    'G_all_GOG_defined': 'ACR_all_AOG_defined',
+    'average_global_budget': 'average_aggregate_budget',
 }
+_OLD_METRICS = {'BVR': 'IBVR', 'BVM': 'IBVM', 'GOG': 'AOG', 'GBV': 'ABV', 'BU': 'ABU'}
+_METRIC_ALIAS = re.compile(r'(?<![A-Za-z0-9])(BVR|BVM|GOG|GBV|BU)(?![A-Za-z0-9])')
+
+
+def _read_metric_names(value):
+    return _METRIC_ALIAS.sub(lambda match: _OLD_METRICS[match.group()], value)
 
 
 def read_mode(value):
@@ -36,14 +43,14 @@ def read_evaluation_config(values):
             if new in result and result[new] != result[old]:
                 raise ValueError(f'Conflicting configuration fields: {old} and {new}.')
             result[new] = result.pop(old)
-    if result.get('protocol_version') == 'orbit-pbg-v1':
-        result['protocol_version'] = 'orbit-routing-v2'
+    if result.get('protocol_version') in ('orbit-pbg-v1', 'orbit-routing-v2'):
+        result['protocol_version'] = 'cost-routing-v2'
     return result
 
 
 def read_mode_frame(frame):
     """Adapt old table labels in memory; never overwrite the input table."""
-    frame = frame.rename(columns=_OLD_FIELDS).copy()
+    frame = frame.rename(columns=lambda name: _read_metric_names(_OLD_FIELDS.get(name, name))).copy()
     if 'mode' in frame:
         frame['mode'] = frame['mode'].map(read_mode)
     return frame
@@ -52,14 +59,14 @@ def read_mode_frame(frame):
 def read_study_manifest(manifest):
     """Normalize the protocol label copied into newly trained study manifests."""
     manifest = dict(manifest)
-    if manifest.get('protocol_version') == 'orbit-pooled-bg-v1':
-        manifest['protocol_version'] = 'orbit-study-v2'
+    if manifest.get('protocol_version') in ('orbit-pooled-bg-v1', 'orbit-study-v2'):
+        manifest['protocol_version'] = 'cost-routing-study-v2'
     return manifest
 
 
 def read_mode_description(text):
     """Adapt the scenario descriptions in historical result metadata."""
-    return re.sub(r'\b[PBG]\b', lambda match: _OLD_MODES[match.group()], text)
+    return _read_metric_names(re.sub(r'\b[PBG]\b', lambda match: _OLD_MODES[match.group()], text))
 
 
 def read_analysis_metadata(metadata):

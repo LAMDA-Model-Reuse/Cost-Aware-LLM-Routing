@@ -19,7 +19,7 @@ All experiments use the bundled data. Replay reads reference predictions; traini
 Preview the task plan, then run all evaluations and analyses:
 
 ```bash
-orbit-eval reproduce --suite full --plan
+cost-routing-eval reproduce --suite full --plan
 ./reproduce.sh full data/studies outputs/reproduction
 ```
 
@@ -39,11 +39,11 @@ The CLI's `quick` selection still evaluates all four configurations and all five
 An interrupted full run can continue from intact completed outputs:
 
 ```bash
-orbit-eval reproduce --suite full --data data/studies \
+cost-routing-eval reproduce --suite full --data data/studies \
   --output outputs/reproduction --resume
 ```
 
-Resume requires the same inputs and task configuration and validates completed artifact hashes. It does not overwrite changed outputs.
+Resume requires the same inputs, task configuration, and result schema, and validates completed artifact hashes. Start a new output directory for a run created before the paper metric names were adopted. Existing result tables can still be plotted.
 
 ## Encoder comparison and additional analyses
 
@@ -57,11 +57,11 @@ The `minilm` and `qwen3` selections in `suites.json` each run both cost targets 
 The supported intervention rescales raw cost predictions by 0.25, 0.5, 1, 2 and 4; runtime analysis compares equal-point MCR/ICR/ACR sweeps. Both are already included in `full`. No other ablation or generalization experiment is claimed here. To run these components separately for Energy16:
 
 ```bash
-orbit-eval replay-study data/studies/energy16 --output outputs/energy16
-orbit-eval rescale data/studies/energy16 --output outputs/energy16_rescaling
-orbit-eval benchmark data/studies/energy16 --evaluation outputs/energy16 \
+cost-routing-eval replay-study data/studies/energy16 --output outputs/energy16
+cost-routing-eval rescale data/studies/energy16 --output outputs/energy16_rescaling
+cost-routing-eval benchmark data/studies/energy16 --evaluation outputs/energy16 \
   --output outputs/energy16_timing
-orbit-eval plot outputs/energy16 --output outputs/energy16_figures
+cost-routing-eval plot outputs/energy16 --output outputs/energy16_figures
 ```
 
 These commands read `energy16/manifest.json`. Standalone replay uses the default `1/N` integer tolerance. For standalone Qwen3 USD12 replay, supply `--integer-tolerance 0.00008`; the packaged experiment selections supply this automatically. Plotting consumes study/analysis outputs, not the one-run Quick Start output.
@@ -72,7 +72,7 @@ Install the training dependencies, then regenerate predictions for the complete 
 
 ```bash
 bash scripts/setup_routing_env.sh train
-orbit-eval train-suite --suite full --data data/studies --output outputs/trained
+cost-routing-eval train-suite --suite full --data data/studies --output outputs/trained
 ./reproduce.sh full outputs/trained outputs/retrained_evaluation
 ```
 
@@ -81,9 +81,9 @@ Training uses each collection's frozen feature archive, model descriptions and e
 For a small training example with the original `mlp_seed42.json` configuration:
 
 ```bash
-orbit-eval train-study data/studies/energy16 --methods mlp --seeds 42 \
+cost-routing-eval train-study data/studies/energy16 --methods mlp --seeds 42 \
   --output outputs/trained_mlp
-orbit-eval evaluate outputs/trained_mlp/predictions/mlp_seed42.npz \
+cost-routing-eval evaluate outputs/trained_mlp/predictions/mlp_seed42.npz \
   --config configs/examples/evaluation.json --output outputs/trained_mlp_evaluation
 ```
 
@@ -94,7 +94,7 @@ The full experiment command requires all five seeds and all four collections. A 
 Regenerate Energy16 labels from the included completion counts and mapping tables:
 
 ```bash
-orbit-eval energy-costs data/studies/energy16/ground_truth.parquet \
+cost-routing-eval energy-costs data/studies/energy16/ground_truth.parquet \
   --output outputs/energy_costs
 ```
 

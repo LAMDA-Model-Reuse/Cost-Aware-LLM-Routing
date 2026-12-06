@@ -78,9 +78,9 @@ def score_sweep(plan, truth, predictions, *, oracle=None):
         met = plan.assigned & (result.mean_cost <= grid)
         result['oracle_fractional_quality'] = optimum
         result['actual_budget_met'] = np.where(plan.assigned, met.astype(float), np.nan)
-        result['GOG'] = np.where(met, optimum-result.mean_quality, np.nan)
-        result['GBV'] = (result.mean_cost-grid).clip(lower=0)
-        result['BU'] = result.mean_cost/np.where(grid>0,grid,np.nan)
-        if result.GOG.dropna().lt(-1e-10).any():
+        result['AOG'] = np.where(met, optimum-result.mean_quality, np.nan)
+        result['ABV'] = (result.mean_cost-grid).clip(lower=0)
+        result['ABU'] = result.mean_cost/np.where(grid>0,grid,np.nan)
+        if result.AOG.dropna().lt(-1e-10).any():
             raise ValueError('A feasible allocation exceeds the true fractional oracle.')
     return result

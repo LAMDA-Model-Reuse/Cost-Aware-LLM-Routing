@@ -7,7 +7,7 @@ from . import __version__
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog='orbit-eval',description=__doc__)
+    parser = argparse.ArgumentParser(prog='cost-routing-eval',description=__doc__)
     parser.add_argument('--version',action='version',version=__version__)
     commands = parser.add_subparsers(dest='command',required=True)
     energy = commands.add_parser('energy-costs', help='Compute energy and carbon labels from completion tokens and model mappings')

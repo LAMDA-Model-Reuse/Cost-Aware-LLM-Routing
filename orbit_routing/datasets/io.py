@@ -37,7 +37,7 @@ def load_run(path):
         needed = {'q','c','qp','cp','query_ids','model_ids','metadata_json'}
         missing = needed - set(data.files)
         if missing:
-            raise ValueError(f'Not a portable ORBIT run: missing {sorted(missing)}. Import legacy artifacts with verified identities first.')
+            raise ValueError(f'Not a portable routing run: missing {sorted(missing)}. Import legacy artifacts with verified identities first.')
         metadata = json.loads(str(data['metadata_json']))
         if metadata.get('schema_version')!=1:
             raise ValueError('Unsupported prediction artifact schema version.')

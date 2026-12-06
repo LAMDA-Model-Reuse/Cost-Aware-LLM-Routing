@@ -7,6 +7,8 @@ from pathlib import Path
 from ..datasets.archive import load_study, sha256
 from ..modes import MODE_SCHEMA_VERSION
 
+RESULT_SCHEMA_VERSION = 3
+
 
 def suite_config(name):
     config = json.loads(files('orbit_routing.experiments').joinpath('suites.json').read_text())
@@ -55,6 +57,8 @@ def reproduce_suite(name, data, output, *, resume=False):
         record=json.loads((output/'reproduction.json').read_text())
         if record.get('mode_schema_version') != MODE_SCHEMA_VERSION:
             raise ValueError('This output uses an older mode schema. Start a new output directory; existing results remain readable.')
+        if record.get('schema_version') != RESULT_SCHEMA_VERSION:
+            raise ValueError('This output uses an older results schema. Start a new output directory to use the paper metric names.')
         plan=reproduction_plan(name)
         if record['suite']!=name or record['sources']!=sources or len(record['tasks'])!=len(plan):
             raise ValueError('Resume requires the same suite plan and frozen source hashes.')
@@ -73,7 +77,7 @@ def reproduce_suite(name, data, output, *, resume=False):
         record['status']='running'
     else:
         output.mkdir(parents=True)
-        record = dict(schema_version=2, mode_schema_version=MODE_SCHEMA_VERSION, suite=name, status='running', sources=sources,
+        record = dict(schema_version=RESULT_SCHEMA_VERSION, mode_schema_version=MODE_SCHEMA_VERSION, suite=name, status='running', sources=sources,
                       environment=environment(), tasks=reproduction_plan(name))
     def save():
         temporary = output/'reproduction.tmp.json'

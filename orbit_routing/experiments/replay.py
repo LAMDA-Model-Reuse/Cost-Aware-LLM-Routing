@@ -28,7 +28,7 @@ class EvaluationConfig:
     icr_fallback: str = 'cheapest'
     icr_tie_break: str = 'model_order'
     pir_definition: str = 'uniform_alpha_minmax_raw_cost'
-    protocol_version: str = 'orbit-routing-v2'
+    protocol_version: str = 'cost-routing-v2'
 
     def __post_init__(self):
         for name in ['lambdas','budgets']:
@@ -84,7 +84,7 @@ def evaluate_run(predictions, truth, metadata, config, output):
     points = pd.DataFrame(records)
     points.to_parquet(output/'operating_points.parquet',index=False)
     points.to_csv(output/'operating_points.csv',index=False)
-    primary = {'MCR':['regret','OA'],'ICR':['BVR','BVM','FQR','FSE'],'ACR':['GOG','GBV','BU']}
+    primary = {'MCR':['regret','OA'],'ICR':['IBVR','IBVM','FQR','FSE'],'ACR':['AOG','ABV','ABU']}
     summaries = []
     for mode,keys in primary.items():
         block = points[points['mode'].eq(mode)]

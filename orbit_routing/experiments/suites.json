@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "protocol_version": "orbit-union-v2",
+  "protocol_version": "cost-routing-union-v2",
   "studies": {
     "usd12": {
       "encoder": "sentence-transformers/all-MiniLM-L6-v2",

@@ -8,8 +8,11 @@
   }
   const $ = selector => document.querySelector(selector);
   const $$ = selector => [...document.querySelectorAll(selector)];
-  const names = {mlp: "MLPRouter", knn: "kNN", SaveRouter: "SAVERouter", MIRT: "MIRT-Router"};
+  const names = {mlp: "MLP", knn: "kNN"};
   const displayName = method => names[method] || method;
+  // The frozen leaderboard snapshot uses the original metric keys.
+  const legacyMetrics = {BVR: "IBVR", BVM: "IBVM", GOG: "AOG", GBV: "ABV", BU: "ABU", BVM_carbon: "IBVM_carbon", GBV_carbon: "ABV_carbon"};
+  const metricName = key => Object.hasOwn(legacyMetrics, key) ? legacyMetrics[key] : key;
   // Reuse the method cards' attribution, keeping both views in sync.
   const affiliations = Object.fromEntries($$("#methods-track [data-method]").map(card => [
     card.dataset.method, card.querySelector(".affiliation-logos")?.outerHTML || ""
@@ -17,24 +20,24 @@
   const escape = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
   const definitions = {
     mean_quality: ["Quality", "desc", "Mean ground-truth quality over the full test set", "decimal"],
-    mean_cost: ["Cost", "asc", "Mean ground-truth cost in ORBIT normalized cost units", "cost"],
+    mean_cost: ["Cost", "asc", "Mean ground-truth cost in normalized cost units", "cost"],
     utility: ["Utility", "desc", "Mean ground-truth utility at this lambda: Quality − lambda × Cost", "decimal"],
     PIR: ["PIR", "asc", "Preference-Integrated Regret over uniform alpha in [0, 1]; independent of the lambda slider", "decimal"],
-    BVR: ["BVR", "asc", "Budget Violation Rate: fraction of eligible queries that overspend", "percent"],
-    BVM: ["BVM", "asc", "Budget Violation Magnitude: average excess cost per eligible query", "cost"],
+    IBVR: ["IBVR", "asc", "Individual Budget Violation Rate: fraction of eligible queries that overspend", "percent"],
+    IBVM: ["IBVM", "asc", "Individual Budget Violation Magnitude: average excess cost per eligible query", "cost"],
     FQR: ["FQR", "asc", "Feasible Quality Regret: quality loss conditional on realized budget feasibility", "decimal"],
     FSE: ["FSE", "asc", "Feasibility Set Error: fraction of eligible query-model pairs with incorrect feasibility predictions", "percent"],
-    GOG: ["GOG", "asc", "Global Oracle Gap: quality loss relative to the randomized oracle, defined only when the true average budget is met", "decimal"],
-    GBV: ["GBV", "asc", "Global Budget Violation: excess average cost above the global budget", "cost"],
-    BU: ["BU", "desc", "Budget Utilization: realized average cost / budget; above 100% means overspending, not better performance", "percent"],
+    AOG: ["AOG", "asc", "Aggregate Oracle Gap: quality loss relative to the randomized oracle, defined only when the true average budget is met", "decimal"],
+    ABV: ["ABV", "asc", "Aggregate Budget Violation: excess average cost above the aggregate budget", "cost"],
+    ABU: ["ABU", "desc", "Aggregate Budget Utilization: realized average cost / budget; above 100% means overspending, not better performance", "percent"],
     mean_carbon: ["Carbon", "asc", "Mean estimated carbon emissions over the full test set, in gCO₂e", "carbon"],
-    BVM_carbon: ["BVM", "asc", "Budget Violation Magnitude in estimated carbon emissions (gCO₂e)", "carbon"],
-    GBV_carbon: ["GBV", "asc", "Global Budget Violation in estimated carbon emissions (gCO₂e)", "carbon"],
+    IBVM_carbon: ["IBVM", "asc", "Individual Budget Violation Magnitude in estimated carbon emissions (gCO₂e)", "carbon"],
+    ABV_carbon: ["ABV", "asc", "Aggregate Budget Violation in estimated carbon emissions (gCO₂e)", "carbon"],
   };
   const configs = {
     MCR: {name: "MCR", label: "Cost preference λ", symbol: "λ", parameter: "lambda", point: ["utility", "PIR", "mean_quality", "mean_cost"], rank: "utility", target: 1},
-    ICR: {name: "ICR", label: "Individual cost budget b", symbol: "b", parameter: "per_query_budget", point: ["BVR", "BVM", "FQR", "FSE", "mean_quality", "mean_cost"], rank: "FQR", target: .01},
-    ACR: {name: "ACR", label: "Aggregate mean cost budget β", symbol: "β", parameter: "average_global_budget", point: ["GOG", "GBV", "BU", "mean_quality", "mean_cost"], rank: "GOG", target: .01},
+    ICR: {name: "ICR", label: "Individual cost budget b", symbol: "b", parameter: "per_query_budget", point: ["IBVR", "IBVM", "FQR", "FSE", "mean_quality", "mean_cost"], rank: "FQR", target: .01},
+    ACR: {name: "ACR", label: "Aggregate mean cost budget β", symbol: "β", parameter: "average_aggregate_budget", point: ["AOG", "ABV", "ABU", "mean_quality", "mean_cost"], rank: "AOG", target: .01},
   };
   const nearest = (grid, target) => grid.reduce((best, value, index) => Math.abs(value - target) < Math.abs(grid[best] - target) ? index : best, 0);
   const defaults = Object.fromEntries(Object.keys(data.targets).map(target => [target, Object.fromEntries(Object.keys(configs).map(mode => [mode, nearest(data.datasets[data.targets[target].dataset].modes[mode].grid, configs[mode].target)]))]));
@@ -45,7 +48,7 @@
   const pointIndex = () => state.indices[state.target][state.mode];
   const physicalParameter = (value, scale = target().scale) => state.mode === "MCR" ? value / scale : value * scale;
   const parameterUnit = (unit = target().unit) => state.mode === "MCR" ? unit + "⁻¹" : unit;
-  const carbonKeys = {mean_cost: "mean_carbon", BVM: "BVM_carbon", GBV: "GBV_carbon"};
+  const carbonKeys = {mean_cost: "mean_carbon", IBVM: "IBVM_carbon", ABV: "ABV_carbon"};
   const metricUnit = key => definitions[key][3] === "carbon" ? target().carbonUnit : Object.prototype.hasOwnProperty.call(carbonKeys, key) ? target().unit : "";
   function definition(key) {
     if (key === "mean_cost") return [state.target === "energy" ? "Energy" : "Cost", "asc", "Mean " + (state.target === "energy" ? "estimated GPU output energy" : "inference cost") + " over the full test set, in " + target().unit, "cost"];
@@ -70,7 +73,7 @@
   }
   function currentRow(method) {
     const mode = modeData();
-    const metrics = Object.fromEntries(mode.columns.map((key, column) => [key, aggregate(runs.map(run => mode.points[run][method][pointIndex()][column]))]));
+    const metrics = Object.fromEntries(mode.columns.map((key, column) => [metricName(key), aggregate(runs.map(run => mode.points[run][method][pointIndex()][column]))]));
     function scaled(metric, scale) {
       return {...metric, mean: finite(metric.mean) ? metric.mean * scale : null, std: finite(metric.std) ? metric.std * scale : null};
     }
@@ -139,8 +142,8 @@
       const icon = sorted ? (state.direction === "asc" ? "↑" : "↓") : "↕";
       const unit = metricUnit(key);
       const unitLabel = unit && unit !== "USD" ? '<span class="metric-unit">' + escape(unit) + '</span>' : "";
-      const subscript = state.target === "energy" && ["BVM", "GBV", "BVM_carbon", "GBV_carbon"].includes(key) ? '<sub>' + (key.endsWith("_carbon") ? "carbon" : "energy") + '</sub>' : "";
-      return '<th scope="col" aria-sort="' + (sorted ? (state.direction === "asc" ? "ascending" : "descending") : "none") + '"><button type="button" data-sort="' + key + '" title="' + escape(description + (unit ? "; " + unit : "") + (key === "BU" ? "" : direction === "asc" ? "; lower is better" : "; higher is better")) + '" class="' + (sorted ? "sorted" : "") + '"><span>' + escape(label) + subscript + '</span><span class="sort-icon" aria-hidden="true">' + icon + '</span></button>' + unitLabel + '</th>';
+      const subscript = state.target === "energy" && ["IBVM", "ABV", "IBVM_carbon", "ABV_carbon"].includes(key) ? '<sub>' + (key.endsWith("_carbon") ? "carbon" : "energy") + '</sub>' : "";
+      return '<th scope="col" aria-sort="' + (sorted ? (state.direction === "asc" ? "ascending" : "descending") : "none") + '"><button type="button" data-sort="' + key + '" title="' + escape(description + (unit ? "; " + unit : "") + (key === "ABU" ? "" : direction === "asc" ? "; lower is better" : "; higher is better")) + '" class="' + (sorted ? "sorted" : "") + '"><span>' + escape(label) + subscript + '</span><span class="sort-icon" aria-hidden="true">' + icon + '</span></button>' + unitLabel + '</th>';
     }).join("") + "</tr>";
     const best = Object.fromEntries(keys.map(key => {
       const values = rows.map(row => row.metrics[key].mean).filter(finite);
@@ -150,7 +153,7 @@
       const rank = row.rank === null ? "—" : String(row.rank).padStart(2, "0");
       return '<tr><td><div class="method-cell"><span class="rank">' + rank + '</span><span class="method-identity">' + (affiliations[row.method] || "") + '<span class="method-name">' + escape(displayName(row.method)) + '</span></span></div></td>' + keys.map(key => {
         const metric = row.metrics[key], missing = !finite(metric.mean);
-        const highlight = key !== "BU" && !missing && tied(metric.mean, best[key]);
+        const highlight = key !== "ABU" && !missing && tied(metric.mean, best[key]);
         const detail = missing ? (metric.count + "/" + runs.length + " runs defined") : finite(metric.std) ? "± " + format(metric.std, key) : "";
         const title = missing ? "Undefined in one or more runs" : "Full precision: " + metric.mean + (finite(metric.std) ? "; SD: " + metric.std : "");
         return '<td class="' + (missing ? "undefined" : highlight ? "best-value" : "") + '" title="' + escape(title) + '"><span class="metric-value">' + format(metric.mean, key) + '</span>' + (detail ? '<span class="metric-sd">' + detail + '</span>' : "") + '</td>';
@@ -189,7 +192,8 @@
     const index = Number(params.get("point"));
     if (params.has("point") && Number.isInteger(index) && index >= 0 && index < modeData().grid.length) state.indices[state.target][state.mode] = index;
     setDefaultSort();
-    if (columns().includes(params.get("sort"))) state.sort = params.get("sort");
+    const sort = metricName(params.get("sort"));
+    if (columns().includes(sort)) state.sort = sort;
     if (["asc", "desc"].includes(params.get("direction"))) state.direction = params.get("direction");
   }
   $$("[data-target]").forEach(button => button.addEventListener("click", () => {state.target = button.dataset.target; setDefaultSort(); render();}));

@@ -20,7 +20,7 @@ def score_decision(decision, truth, *, predictions=None, acr_oracle=None):
         truth.check_alignment(predictions)
     result = dict(mode=decision.mode,parameter=decision.parameter,status=decision.status,
                   assigned=decision.weights is not None,mean_quality=None,mean_cost=None)
-    keys = {'MCR':['regret','OA'], 'ICR':['BVR','BVM','FQR','FSE'], 'ACR':['GOG','GBV','BU']}
+    keys = {'MCR':['regret','OA'], 'ICR':['IBVR','IBVM','FQR','FSE'], 'ACR':['AOG','ABV','ABU']}
     result.update(dict.fromkeys(keys[decision.mode]))
     if decision.weights is None:
         return result
@@ -40,8 +40,8 @@ def score_decision(decision, truth, *, predictions=None, acr_oracle=None):
         n = int(eligible.sum());m = int(covered.sum())
         result.update(eligible_requests=n,covered_requests=m)
         if n:
-            result['BVR'] = float((row_c[eligible]>z).mean())
-            result['BVM'] = float(np.maximum(row_c[eligible]-z,0).mean())
+            result['IBVR'] = float((row_c[eligible]>z).mean())
+            result['IBVM'] = float(np.maximum(row_c[eligible]-z,0).mean())
             if predictions is not None:
                 result['FSE'] = float(((predictions.cost[eligible]<=z)!=(c[eligible]<=z)).mean())
         if m:
@@ -51,13 +51,13 @@ def score_decision(decision, truth, *, predictions=None, acr_oracle=None):
         oracle = acr_oracle if acr_oracle is not None else ACRAllocator(q,c)
         # Oracle input must be the same truth; a cached unrelated oracle is invalid.
         if not np.array_equal(oracle.q,q) or not np.array_equal(oracle.c,c):
-            raise ValueError('Global oracle and scoring outcomes must align.')
+            raise ValueError('The ACR oracle and scoring outcomes must align.')
         weights = oracle.policy(z)
         optimum = None if weights is None else float((weights*q).sum()/len(q))
         met = bool(row_c.mean()<=z)
         result.update(actual_budget_met=met,oracle_fractional_quality=optimum,
-                      GOG=optimum-float(row_q.mean()) if met and optimum is not None else None,
-                      GBV=float(max(row_c.mean()-z,0)),BU=float(row_c.mean()/z) if z>0 else None)
+                      AOG=optimum-float(row_q.mean()) if met and optimum is not None else None,
+                      ABV=float(max(row_c.mean()-z,0)),ABU=float(row_c.mean()/z) if z>0 else None)
     return result
 
 

@@ -19,9 +19,9 @@ def _format(mean, std, digits=4):
 def render_tables(results, output, suite):
     results, output = Path(results), Path(output)
     output.mkdir(parents=True, exist_ok=False)
-    document = ['<html><head><meta charset="utf-8"><title>ORBIT paper tables</title>',
+    document = ['<html><head><meta charset="utf-8"><title>Cost-aware LLM routing paper tables</title>',
                 '<style>body{font-family:sans-serif;margin:3em}table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #bbb;padding:.45em;text-align:right}th:first-child,td:first-child{text-align:left}</style></head><body>',
-                '<h1>ORBIT · two encoders · seeds 42–46</h1>',
+                '<h1>Cost-Aware LLM Routing · two encoders · seeds 42–46</h1>',
                 '<p>All values are seed mean ± sample SD (ddof=1). Cost: original 12 models; energy/carbon: 16 models. '
                 'Carbon = J/9000 (400 gCO₂e/kWh). AUC uses a per-seed union including Oracle, zero left extension and endpoint right extension.</p>']
     sources, tables = {}, []
@@ -60,10 +60,10 @@ def render_tables(results, output, suite):
             for key in ['mae','rmse']:
                 errors[f'{unit} {key.upper()}'] = ('cost_'+key,scale,6 if unit=='USD' else 4)
         save('prediction_errors',aggregate(samples[samples['mode'].eq('MCR')],errors,order=metadata['methods']))
-        for mode, keys in {'MCR':['PIR','OA'],'ICR':['BVR','BVM','FQR','FSE'],'ACR':['GOG','GBV','BU']}.items():
+        for mode, keys in {'MCR':['PIR','OA'],'ICR':['IBVR','IBVM','FQR','FSE'],'ACR':['AOG','ABV','ABU']}.items():
             columns = {}
             for key in keys:
-                if key in ['BVM','GBV']:
+                if key in ['IBVM','ABV']:
                     for unit,scale in units: columns[f'{key} ({unit})']=(key,scale,6 if unit!='J' else 2)
                 else: columns[key]=(key,1,4)
             columns['nAUC']=('nAUC',1,4)

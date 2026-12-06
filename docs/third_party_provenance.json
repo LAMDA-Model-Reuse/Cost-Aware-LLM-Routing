@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "scope": "Reproduction code, predictor dependencies, benchmark inputs, encoders and energy coefficients",
+  "scope": "Reproduction code, predictor dependencies, benchmark inputs, encoders and energy coefficients, and homepage attribution assets",
   "components": [
     {
       "name": "ORBIT",
@@ -70,5 +70,126 @@
     "No benchmark raw responses, encoder weights or fitted third-party checkpoint objects are included in the evaluation wheel.",
     "Energy estimates retain same-model versus proxy matching; a proxy coefficient is not a direct measurement of the target model.",
     "Dependency licenses remain with their installed distributions; a code MIT license does not replace them."
-  ]
+  ],
+  "method_attribution": {
+    "MIRT": {
+      "display_name": "MIRT-Router",
+      "reference": "https://aclanthology.org/2025.acl-long.761/",
+      "original_implementation": "https://github.com/Mercidaiha/IRT-Router/blob/main/router/MIRT.py",
+      "relationship": "ORBIT adaptation of the MIRT-Router branch in Section 4.2.1 of IRT-Router (Song et al., ACL 2025), not the NIRT variant or the full cold-start evaluation pipeline.",
+      "adaptations": "Uses frozen benchmark query/model-description embeddings and separate performance (BCE) and cost (MSE) networks. The underlying multidimensional item response theory predates IRT-Router."
+    },
+    "mlp": {
+      "reference": "https://aclanthology.org/2024.emnlp-industry.34/",
+      "relationship": "Local multi-output quality/cost regression baseline. TensorOpera Router (Stripelis et al., EMNLP Industry 2024), Section 4.3, describes a related MLP-Router using bag-of-words inputs and classification. The logo identifies that related work, not an exact reproduction or the origin of MLPs."
+    },
+    "knn": {
+      "relationship": "Generic distance-weighted nearest-neighbor baseline. No claim that TensorOpera introduced kNN; this implementation is not the paper's 1-nearest-neighbor router."
+    }
+  },
+  "homepage_logos": {
+    "purpose": "Identify paper author affiliations (selected institutions for CARROT) and the explicitly labelled related work for MLPRouter. No endorsement is implied.",
+    "rights": "Institution and company marks belong to their respective owners and are not relicensed under the repository MIT license.",
+    "method_sources": {
+      "CarrotRouter": {
+        "institutions": [
+          "University of Michigan",
+          "IBM Research"
+        ],
+        "source": "https://arxiv.org/abs/2502.03261"
+      },
+      "mlp": {
+        "institutions": [
+          "TensorOpera — related MLP-Router work; ORBIT uses a local regression baseline"
+        ],
+        "source": "https://aclanthology.org/2024.emnlp-industry.34/"
+      },
+      "GraphRouter": {
+        "institutions": [
+          "University of Illinois Urbana-Champaign"
+        ],
+        "source": "https://arxiv.org/abs/2410.03834"
+      },
+      "SaveRouter": {
+        "institutions": [
+          "Nanjing University / LAMDA",
+          "Hong Kong University of Science and Technology",
+          "SinapisAI"
+        ],
+        "source": "https://github.com/LAMDA-Model-Reuse/SaveRouter"
+      },
+      "UniRoute": {
+        "institutions": [
+          "Google"
+        ],
+        "source": "https://arxiv.org/abs/2502.08773"
+      },
+      "EmbedLLM": {
+        "institutions": [
+          "UC Berkeley"
+        ],
+        "source": "https://arxiv.org/abs/2410.02223"
+      }
+    },
+    "assets": [
+      {
+        "path": "docs/logos/nju.png",
+        "institution": "Nanjing University / LAMDA",
+        "source": "https://www.nju.edu.cn/images/favicon.png",
+        "sha256": "a7ba0b2c71870f679d10efe980b3943a4af13bcf6a8136261bda123deeaf65bf"
+      },
+      {
+        "path": "docs/logos/sinapis.svg",
+        "institution": "SinapisAI",
+        "source": "https://sinapisai.com/Logo.svg?v=20260710",
+        "sha256": "fcec526cf6b5627be4fc1baec9319433f0169f5c27b98582c633d2067f6e79c3"
+      },
+      {
+        "path": "docs/logos/hkust.ico",
+        "institution": "Hong Kong University of Science and Technology",
+        "source": "https://hkust.edu.hk/themes/custom/hkust/favicon.ico",
+        "sha256": "406731edb9361f378cbc6345dd077d9175ce9ed5d332dcc354cad2fae0394f29"
+      },
+      {
+        "path": "docs/logos/michigan.ico",
+        "institution": "University of Michigan",
+        "source": "https://umich.edu/favicon.ico",
+        "sha256": "8202cd7a3d86d53f5fdd904ab714c0766e24f43b8d823786e51e50310345bf8c"
+      },
+      {
+        "path": "docs/logos/ibm.svg",
+        "institution": "IBM Research",
+        "source": "https://raw.githubusercontent.com/carbon-design-system/carbon-for-ibm-dotcom/main/packages/styles/icons/svg/IBM-8bar-logo--h23.svg",
+        "sha256": "f39583ce068e0ed0b279a1a324da4065788a5b011305059a3c89a3617134969a",
+        "license": "Apache-2.0 for the source asset; IBM trademark rights retained",
+        "license_file": "docs/logos/IBM-LICENSE.txt",
+        "source_sha256": "fbc1f7f3e5f8af25978270b0dfbd25a5bf0ddab65f87de7fb2edb529cf0e68f2",
+        "modifications": "Explicit black fill for standalone image rendering; original logo path geometry unchanged."
+      },
+      {
+        "path": "docs/logos/berkeley.png",
+        "institution": "UC Berkeley",
+        "source": "https://publichealth.berkeley.edu/app/uploads/cropped-cropped-bph-favicon-192x192.png",
+        "sha256": "e78b67bcaccf537dbbb110fd64f0ce08462ebeb99bf14979f66547abe83ae514"
+      },
+      {
+        "path": "docs/logos/google.png",
+        "institution": "Google",
+        "source": "https://www.google.com/images/branding/googleg/1x/googleg_standard_color_128dp.png",
+        "sha256": "5b95eed86b7603081f22edd5da01de4c028b118b20885793b9b3ad5f6cbe1e71"
+      },
+      {
+        "path": "docs/logos/tensoropera.ico",
+        "institution": "TensorOpera — related MLP-Router work; ORBIT uses a local regression baseline",
+        "source": "https://tensoropera.ai/favicon.ico",
+        "sha256": "20bd5c23628bc4ba861dc12284715a1893d19b8fe3a20f15d4719500e22b6bf9"
+      },
+      {
+        "path": "docs/logos/illinois.ico",
+        "institution": "University of Illinois Urbana-Champaign",
+        "source": "https://cdn.brand.illinois.edu/favicon.ico",
+        "sha256": "f3297b1dd29a6ac13670b99c832fd77c93ee8af1da48e0c109c1c5763a72bd41"
+      }
+    ]
+  }
 }

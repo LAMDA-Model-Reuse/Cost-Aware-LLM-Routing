@@ -1,16 +1,12 @@
 """
-MLPRouter (Stripelis et al., EMNLP 2024 / TensorOpera): a simple supervised baseline router
-that learns two multi-output regressors (MLPs) from query embeddings to predict per-LLM
-performance and cost, respectively. The router then uses these predictions to support
-cost–quality trade-offs downstream.
+Local supervised MLP baseline: two multi-output regressors predict per-LLM
+performance and cost from frozen query embeddings.
 
-Reference (BibTeX):
-@inproceedings{stripelis2024tensoropera,
-  title={Tensoropera router: A multi-model router for efficient llm inference},
-  author={Stripelis, Dimitris and Hu, Zijian and Zhang, Jipeng and Xu, Zhaozhuo and Shah, Alay Dilipbhai and Jin, Han and Yao, Yuhang and Avestimehr, Salman and He, Chaoyang},
-  booktitle={EMNLP},
-  year={2024}
-}
+Related work: TensorOpera Router (Stripelis et al., EMNLP Industry 2024),
+Section 4.3: https://aclanthology.org/2024.emnlp-industry.34/
+That paper's MLP-Router uses bag-of-words inputs and classification; this
+embedding-based regression baseline is an ORBIT adaptation, not an exact
+reproduction of that training pipeline or a claim about the origin of MLPs.
 """
 
 import numpy as np

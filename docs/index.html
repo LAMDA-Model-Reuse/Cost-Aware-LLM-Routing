@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#171b15">
   <meta name="description" content="Compare Qwen3-Embedding-0.6B routing methods across monetary cost, energy and carbon targets with interactive MCR, ICR and ACR leaderboards.">
   <title>ORBIT · Routing Leaderboard</title>
+  <script src="theme.js?v=8577dc1b9112"></script>
   <script>
     (() => {
       // Clean older shared URLs before deferred scripts or data finish loading.
@@ -24,11 +25,11 @@
   <link rel="preload" href="fonts/texgyrepagella-math.otf" as="font" type="font/otf" crossorigin>
   <link rel="preload" href="fonts/EBGaramond12-Regular.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="fonts/EBGaramond12-Italic.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=0cfbf93049ed">
+  <link rel="stylesheet" href="styles.css?v=c0a3c80d479b">
   <script src="entrance.js?v=952ec1f712d2" defer></script>
   <script src="data.js?v=14e1794813be" defer></script>
   <script src="metrics.js?v=d11e41cfaab7" defer></script>
-  <script src="app.js?v=59290683d933" defer></script>
+  <script src="app.js?v=801796e1e883" defer></script>
   <script src="resources.js?v=bc44c03d00e3" defer></script>
 </head>
 <body>
@@ -61,7 +62,14 @@
       <svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="5" fill="currentColor"/><ellipse cx="20" cy="20" rx="18" ry="10" stroke="currentColor" stroke-width="1.7" transform="rotate(-35 20 20)"/><ellipse cx="20" cy="20" rx="10" ry="18" stroke="currentColor" stroke-width="1.7" transform="rotate(-35 20 20)"/></svg>
       <span>ORBIT</span><span class="brand-caption">LLM ROUTING BENCHMARK</span>
     </a>
-    <nav aria-label="Main navigation"><a class="active" href="#leaderboard">Leaderboard</a><a href="#metrics">Metric formulas</a><a href="https://github.com/LAMDA-Model-Reuse/Cost-Aware-LLM-Routing" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
+    <div class="header-actions">
+      <nav aria-label="Main navigation"><a class="active" href="#leaderboard">Leaderboard</a><a href="#metrics">Metric formulas</a><a href="https://github.com/LAMDA-Model-Reuse/Cost-Aware-LLM-Routing" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Light mode" aria-pressed="false" title="Switch to light mode">
+        <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A9 9 0 0 1 9.5 3.5a9 9 0 1 0 11 11Z"/></svg>
+        <span class="theme-label" aria-hidden="true">Light</span>
+      </button>
+    </div>
   </header>
   <main id="leaderboard">
     <section class="intro">
@@ -135,14 +143,14 @@
           <button class="marquee-arrow marquee-left" type="button" data-scroll="-1" aria-label="Scroll methods left" aria-controls="methods-track" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
           <div class="resource-window methods-window" tabindex="0" role="region" aria-label="Method sources; automatic scrolling pauses over links or during keyboard navigation">
           <ul class="resource-track methods-track" id="methods-track">
-            <li class="resource-card"><h3>CarrotRouter</h3><a class="resource-link" href="https://arxiv.org/abs/2502.03261" target="_blank" rel="noopener noreferrer" aria-label="CarrotRouter paper on arXiv (opens in a new tab)">arXiv</a></li>
-            <li class="resource-card"><h3>MLPRouter</h3><a class="resource-link" href="https://github.com/LAMDA-Model-Reuse/Cost-Aware-LLM-Routing/blob/main/orbit_routing/routers/implementations/mlp.py" target="_blank" rel="noopener noreferrer" aria-label="MLPRouter implementation on GitHub (opens in a new tab)">GitHub</a></li>
-            <li class="resource-card"><h3>kNN</h3><a class="resource-link" href="https://github.com/LAMDA-Model-Reuse/Cost-Aware-LLM-Routing/blob/main/orbit_routing/routers/implementations/kNNRouter.py" target="_blank" rel="noopener noreferrer" aria-label="kNN implementation on GitHub (opens in a new tab)">GitHub</a></li>
-            <li class="resource-card"><h3>GraphRouter</h3><a class="resource-link" href="https://arxiv.org/abs/2410.03834" target="_blank" rel="noopener noreferrer" aria-label="GraphRouter paper on arXiv (opens in a new tab)">arXiv</a></li>
-            <li class="resource-card"><h3>SAVERouter</h3><a class="resource-link" href="https://github.com/LAMDA-Model-Reuse/SaveRouter" target="_blank" rel="noopener noreferrer" aria-label="SAVERouter repository on GitHub (opens in a new tab)">GitHub</a></li>
-            <li class="resource-card"><h3>UniRoute</h3><a class="resource-link" href="https://arxiv.org/abs/2502.08773" target="_blank" rel="noopener noreferrer" aria-label="UniRoute paper on arXiv (opens in a new tab)">arXiv</a></li>
-            <li class="resource-card"><h3>EmbedLLM</h3><a class="resource-link" href="https://arxiv.org/abs/2410.02223" target="_blank" rel="noopener noreferrer" aria-label="EmbedLLM paper on arXiv (opens in a new tab)">arXiv</a></li>
-            <li class="resource-card"><h3>MIRT</h3><a class="resource-link" href="https://arxiv.org/abs/2506.01048" target="_blank" rel="noopener noreferrer" aria-label="MIRT paper, IRT-Router, on arXiv (opens in a new tab)">arXiv</a></li>
+            <li class="resource-card" data-method="CarrotRouter"><div class="method-heading"><span class="affiliation-logos"><img src="logos/michigan.ico" width="30" height="30" alt="University of Michigan" title="University of Michigan"><img class="logo-wide" src="logos/ibm.svg" width="44" height="30" alt="IBM Research" title="IBM Research"></span><h3>CarrotRouter</h3></div><span class="method-links"><a class="resource-link" href="https://arxiv.org/abs/2502.03261" target="_blank" rel="noopener noreferrer" aria-label="CarrotRouter: arXiv (opens in a new tab)">arXiv</a></span></li>
+            <li class="resource-card" data-method="mlp"><div class="method-heading"><span class="affiliation-logos"><img src="logos/tensoropera.ico" width="30" height="30" alt="TensorOpera — related MLP-Router work; ORBIT uses a local regression baseline" title="TensorOpera — related MLP-Router work; ORBIT uses a local regression baseline"></span><h3>MLPRouter</h3></div><p class="method-note">Local regression baseline · related work</p><span class="method-links"><a class="resource-link" href="https://aclanthology.org/2024.emnlp-industry.34/" target="_blank" rel="noopener noreferrer" aria-label="MLPRouter: Paper (opens in a new tab)">Paper</a><a class="resource-link" href="https://github.com/LAMDA-Model-Reuse/Cost-Aware-LLM-Routing/blob/main/orbit_routing/routers/implementations/mlp.py" target="_blank" rel="noopener noreferrer" aria-label="MLPRouter: Code (opens in a new tab)">Code</a></span></li>
+            <li class="resource-card" data-method="knn"><div class="method-heading"><h3>kNN</h3></div><p class="method-note">Distance-weighted nearest-neighbor baseline</p><span class="method-links"><a class="resource-link" href="https://github.com/LAMDA-Model-Reuse/Cost-Aware-LLM-Routing/blob/main/orbit_routing/routers/implementations/knn.py" target="_blank" rel="noopener noreferrer" aria-label="kNN: Code (opens in a new tab)">Code</a></span></li>
+            <li class="resource-card" data-method="GraphRouter"><div class="method-heading"><span class="affiliation-logos"><img src="logos/illinois.ico" width="30" height="30" alt="University of Illinois Urbana-Champaign" title="University of Illinois Urbana-Champaign"></span><h3>GraphRouter</h3></div><span class="method-links"><a class="resource-link" href="https://arxiv.org/abs/2410.03834" target="_blank" rel="noopener noreferrer" aria-label="GraphRouter: arXiv (opens in a new tab)">arXiv</a></span></li>
+            <li class="resource-card" data-method="SaveRouter"><div class="method-heading"><span class="affiliation-logos"><img src="logos/nju.png" width="30" height="30" alt="Nanjing University / LAMDA" title="Nanjing University / LAMDA"><img src="logos/hkust.ico" width="30" height="30" alt="Hong Kong University of Science and Technology" title="Hong Kong University of Science and Technology"><img src="logos/sinapis.svg" width="30" height="30" alt="SinapisAI" title="SinapisAI"></span><h3>SAVERouter</h3></div><span class="method-links"><a class="resource-link" href="https://github.com/LAMDA-Model-Reuse/SaveRouter" target="_blank" rel="noopener noreferrer" aria-label="SAVERouter: GitHub (opens in a new tab)">GitHub</a></span></li>
+            <li class="resource-card" data-method="UniRoute"><div class="method-heading"><span class="affiliation-logos"><img src="logos/google.png" width="30" height="30" alt="Google" title="Google"></span><h3>UniRoute</h3></div><span class="method-links"><a class="resource-link" href="https://arxiv.org/abs/2502.08773" target="_blank" rel="noopener noreferrer" aria-label="UniRoute: arXiv (opens in a new tab)">arXiv</a></span></li>
+            <li class="resource-card" data-method="EmbedLLM"><div class="method-heading"><span class="affiliation-logos"><img src="logos/berkeley.png" width="30" height="30" alt="UC Berkeley" title="UC Berkeley"></span><h3>EmbedLLM</h3></div><span class="method-links"><a class="resource-link" href="https://arxiv.org/abs/2410.02223" target="_blank" rel="noopener noreferrer" aria-label="EmbedLLM: arXiv (opens in a new tab)">arXiv</a></span></li>
+            <li class="resource-card" data-method="MIRT"><div class="method-heading"><h3>MIRT-Router</h3></div><p class="method-note">IRT-Router · ACL 2025 · ORBIT adaptation</p><span class="method-links"><a class="resource-link" href="https://aclanthology.org/2025.acl-long.761/" target="_blank" rel="noopener noreferrer" aria-label="MIRT-Router: Paper (opens in a new tab)">Paper</a><a class="resource-link" href="https://github.com/Mercidaiha/IRT-Router" target="_blank" rel="noopener noreferrer" aria-label="MIRT-Router: Original code (opens in a new tab)">Original code</a></span></li>
           </ul>
           </div>
           <button class="marquee-arrow marquee-right" type="button" data-scroll="1" aria-label="Scroll methods right" aria-controls="methods-track" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>

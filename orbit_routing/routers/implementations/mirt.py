@@ -1,14 +1,13 @@
 """
-IRT-Router (Song et al., ACL 2025): an interpretable router based on Item Response Theory,
-conditioning on query features and LLM description features to estimate per-LLM performance/cost.
+ORBIT adaptation of MIRT-Router, Section 4.2.1 of IRT-Router (Song et al.,
+ACL 2025): https://aclanthology.org/2025.acl-long.761/
+Original MIRT implementation: https://github.com/Mercidaiha/IRT-Router/blob/main/router/MIRT.py
 
-Reference (BibTeX):
-@inproceedings{song2025irt,
-  title = {{IRT}-Router: Effective and Interpretable Multi-{LLM} Routing via Item Response Theory},
-  author = {Song, Wei and Huang, Zhenya and Cheng, Cheng and Gao, Weibo and Xu, Bihan and Zhao, GuanHao and Wang, Fei and Wu, Runze},
-  booktitle = {ACL},
-  year = {2025},
-}
+Models LLM ability and query discrimination/difficulty using model-description
+and query embeddings. ORBIT trains separate performance (BCE) and cost (MSE)
+networks on frozen benchmark features. This is the MIRT branch, not NIRT or the
+full paper's cold-start evaluation pipeline. Multidimensional item response
+theory itself predates this routing paper.
 """
 import numpy as np
 import torch

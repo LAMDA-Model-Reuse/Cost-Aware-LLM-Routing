@@ -1,14 +1,11 @@
 """
-kNNRouter (Stripelis et al., EMNLP 2024 / TensorOpera): a training-free router that
-predicts per-model performance/cost by inverse-distance weighted kNN over query embeddings.
+Local distance-weighted nearest-neighbor baseline for predicting per-model
+performance and cost from query embeddings. This is a generic kNN baseline,
+not a method whose introduction is attributed to TensorOpera.
 
-Reference (BibTeX):
-@inproceedings{stripelis2024tensoropera,
-  title={Tensoropera router: A multi-model router for efficient llm inference},
-  author={Stripelis, Dimitris and Hu, Zijian and Zhang, Jipeng and Xu, Zhaozhuo and Shah, Alay Dilipbhai and Jin, Han and Yao, Yuhang and Avestimehr, Salman and He, Chaoyang},
-  booktitle ={EMNLP},
-  year={2024}
-}
+Related routing work: TensorOpera Router (Stripelis et al., EMNLP Industry
+2024), https://aclanthology.org/2024.emnlp-industry.34/, uses a 1-nearest-neighbor
+router; the weighted k-neighbor implementation here differs.
 """
 import numpy as np
 import torch

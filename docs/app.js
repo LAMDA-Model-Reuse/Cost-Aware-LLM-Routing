@@ -8,8 +8,12 @@
   }
   const $ = selector => document.querySelector(selector);
   const $$ = selector => [...document.querySelectorAll(selector)];
-  const names = {mlp: "MLPRouter", knn: "kNN", SaveRouter: "SAVERouter"};
+  const names = {mlp: "MLPRouter", knn: "kNN", SaveRouter: "SAVERouter", MIRT: "MIRT-Router"};
   const displayName = method => names[method] || method;
+  // Reuse the method cards' attribution, keeping both views in sync.
+  const affiliations = Object.fromEntries($$("#methods-track [data-method]").map(card => [
+    card.dataset.method, card.querySelector(".affiliation-logos")?.outerHTML || ""
+  ]));
   const escape = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
   const definitions = {
     mean_quality: ["Quality", "desc", "Mean ground-truth quality over the full test set", "decimal"],
@@ -144,7 +148,7 @@
     }));
     function rowHTML(row) {
       const rank = row.rank === null ? "—" : String(row.rank).padStart(2, "0");
-      return '<tr class="' + (row.rank === 1 ? "leader-row" : "") + '"><td><div class="method-cell"><span class="rank ' + (row.rank === 1 ? "top" : "") + '">' + rank + '</span><span class="method-name">' + escape(displayName(row.method)) + '</span>' + '</div></td>' + keys.map(key => {
+      return '<tr class="' + (row.rank === 1 ? "leader-row" : "") + '"><td><div class="method-cell"><span class="rank ' + (row.rank === 1 ? "top" : "") + '">' + rank + '</span><span class="method-identity">' + (affiliations[row.method] || "") + '<span class="method-name">' + escape(displayName(row.method)) + '</span></span></div></td>' + keys.map(key => {
         const metric = row.metrics[key], missing = !finite(metric.mean);
         const highlight = key !== "BU" && !missing && tied(metric.mean, best[key]);
         const detail = missing ? (metric.count + "/" + runs.length + " runs defined") : finite(metric.std) ? "± " + format(metric.std, key) : "";

@@ -35,13 +35,13 @@
     ABV_carbon: ["ABV", "asc", "Aggregate Budget Violation in estimated carbon emissions (gCO₂e)", "carbon"],
   };
   const configs = {
-    MCR: {name: "MCR", label: "Cost preference λ", symbol: "λ", parameter: "lambda", point: ["PIR", "mean_quality", "mean_cost", "utility"], rank: "utility", target: 1},
+    MCR: {name: "MCR", label: "Cost preference λ", symbol: "λ", parameter: "lambda", point: ["PIR", "mean_quality", "mean_cost", "utility"], rank: "PIR", target: 1},
     ICR: {name: "ICR", label: "Individual cost budget b", symbol: "b", parameter: "per_query_budget", point: ["IBVR", "IBVM", "FQR", "FSE", "mean_quality", "mean_cost"], rank: "FQR", target: .01},
     ACR: {name: "ACR", label: "Aggregate mean cost budget β", symbol: "β", parameter: "average_aggregate_budget", point: ["AOG", "ABV", "ABU", "mean_quality", "mean_cost"], rank: "AOG", target: .01},
   };
   const nearest = (grid, target) => grid.reduce((best, value, index) => Math.abs(value - target) < Math.abs(grid[best] - target) ? index : best, 0);
   const defaults = Object.fromEntries(Object.keys(data.targets).map(target => [target, Object.fromEntries(Object.keys(configs).map(mode => [mode, nearest(data.datasets[data.targets[target].dataset].modes[mode].grid, configs[mode].target)]))]));
-  const state = {target: "cost", mode: "MCR", indices: Object.fromEntries(Object.entries(defaults).map(([target, values]) => [target, {...values}])), sort: "utility", direction: "desc"};
+  const state = {target: "cost", mode: "MCR", indices: Object.fromEntries(Object.entries(defaults).map(([target, values]) => [target, {...values}])), sort: "PIR", direction: "asc"};
   const target = () => data.targets[state.target];
   const dataset = () => data.datasets[target().dataset];
   const modeData = () => dataset().modes[state.mode];

@@ -35,7 +35,7 @@
     ABV_carbon: ["ABV", "asc", "Aggregate Budget Violation in estimated carbon emissions (gCO₂e)", "carbon"],
   };
   const configs = {
-    MCR: {name: "MCR", label: "Cost preference λ", symbol: "λ", parameter: "lambda", point: ["utility", "PIR", "mean_quality", "mean_cost"], rank: "utility", target: 1},
+    MCR: {name: "MCR", label: "Cost preference λ", symbol: "λ", parameter: "lambda", point: ["PIR", "mean_quality", "mean_cost", "utility"], rank: "utility", target: 1},
     ICR: {name: "ICR", label: "Individual cost budget b", symbol: "b", parameter: "per_query_budget", point: ["IBVR", "IBVM", "FQR", "FSE", "mean_quality", "mean_cost"], rank: "FQR", target: .01},
     ACR: {name: "ACR", label: "Aggregate mean cost budget β", symbol: "β", parameter: "average_aggregate_budget", point: ["AOG", "ABV", "ABU", "mean_quality", "mean_cost"], rank: "AOG", target: .01},
   };

@@ -25,6 +25,7 @@ orbit-eval = "orbit_routing.cli:main"
 [project.urls]
 Homepage = "https://lamda-model-reuse.github.io/Cost-Aware-LLM-Routing/"
 Repository = "https://github.com/LAMDA-Model-Reuse/Cost-Aware-LLM-Routing"
+Paper = "https://arxiv.org/abs/2612.07500"
 
 [tool.setuptools.packages.find]
 include = ["orbit_routing*"]

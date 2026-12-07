@@ -3,7 +3,7 @@
 <p align="center">Official implementation and reproduction repository</p>
 
 <p align="center">
-  <a href="assets/three-types-of-cost-aware-llm-routing.pdf"><img src="https://img.shields.io/badge/Paper-PDF-b31b1b" alt="Paper PDF"></a>
+  <a href="https://arxiv.org/abs/2612.07500"><img src="https://img.shields.io/badge/arXiv-2612.07500-b31b1b" alt="arXiv:2612.07500"></a>
   <a href="https://lamda-model-reuse.github.io/Cost-Aware-LLM-Routing/"><img src="https://img.shields.io/badge/Interactive-Leaderboard-6366f1" alt="Interactive leaderboard"></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.10%2B-3776ab" alt="Python 3.10+"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Code%20license-MIT-yellow" alt="MIT code license"></a>
@@ -20,11 +20,15 @@
 </p>
 
 <p align="center">
+  <a href="https://arxiv.org/abs/2612.07500">Paper</a> ·
+  <a href="https://arxiv.org/pdf/2612.07500">PDF</a> ·
   <a href="#quick-start">Quick Start</a> ·
   <a href="#study-configurations">Experiments</a> ·
   <a href="docs/reproduction.md">Reproduction Guide</a> ·
   <a href="#citation">Citation</a>
 </p>
+
+The [bundled PDF](assets/three-types-of-cost-aware-llm-routing.pdf) is the [arXiv v1 release](https://arxiv.org/abs/2612.07500v1).
 
 ## Overview
 
@@ -114,7 +118,7 @@ orbit_routing/
   plotting/        # Figures and tables
 configs/           # Example evaluation and model/energy mappings
 data/studies/      # Self-contained reproduction inputs and training configs
-assets/            # Paper PDF and Figure 1
+assets/            # arXiv paper PDF and Figure 1
 scripts/           # Environment setup
 docs/              # User guides and interactive companion leaderboard
 reproduce.sh       # Full experiment entry point
@@ -125,11 +129,14 @@ reproduce.sh       # Full experiment entry point
 Please cite these papers when using its formulations, evaluation protocol, or experiments.
 
 ```bibtex
-@misc{lai2026threetypes,
-  title  = {Three Types of Cost-Aware LLM Routing},
-  author = {Lai, Guannan and Bian, Gelin and Jiang, Jun-Peng and Ye, Han-Jia},
-  year   = {2026},
-  url    = {https://github.com/LAMDA-Model-Reuse/Cost-Aware-LLM-Routing/blob/main/assets/three-types-of-cost-aware-llm-routing.pdf}
+@misc{lai2026typescostawarellmrouting,
+  title         = {Three Types of Cost-Aware LLM Routing},
+  author        = {Guannan Lai and Gelin Bian and Jun-Peng Jiang and Han-Jia Ye},
+  year          = {2026},
+  eprint        = {2612.07500},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2612.07500}
 }
 ```
 

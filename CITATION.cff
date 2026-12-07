@@ -29,7 +29,8 @@ preferred-citation:
     - family-names: Ye
       given-names: Han-Jia
   year: 2026
-  url: "https://github.com/LAMDA-Model-Reuse/Cost-Aware-LLM-Routing/blob/main/assets/three-types-of-cost-aware-llm-routing.pdf"
+  doi: "10.48550/arXiv.2612.07500"
+  url: "https://arxiv.org/abs/2612.07500"
 references:
   - type: article
     title: "ORBIT: An Optimal Routing and Budgeted Inference Toolbox"

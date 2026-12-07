@@ -20,15 +20,11 @@
 </p>
 
 <p align="center">
+  <a href="https://lamda-model-reuse.github.io/Cost-Aware-LLM-Routing/">Leaderboard</a> ·
   <a href="https://arxiv.org/abs/2612.07500">Paper</a> ·
-  <a href="https://arxiv.org/pdf/2612.07500">PDF</a> ·
   <a href="#quick-start">Quick Start</a> ·
-  <a href="#study-configurations">Experiments</a> ·
-  <a href="docs/reproduction.md">Reproduction Guide</a> ·
   <a href="#citation">Citation</a>
 </p>
-
-The [bundled PDF](assets/three-types-of-cost-aware-llm-routing.pdf) is the [arXiv v1 release](https://arxiv.org/abs/2612.07500v1).
 
 ## Overview
 
